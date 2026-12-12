@@ -1,0 +1,2734 @@
+<!DOCTYPE html>
+<html lang="ckb" dir="rtl" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title> by rover ērest grocery - سیستەمی بەڕێوەبردنی نێرگەلە   </title>
+    <style>
+        :root {
+            --bg-main: #f8fafc;
+            --bg-card: #ffffff;
+            --bg-sub: #f1f5f9;
+            --text-main: #0f172a;
+            --text-muted: #475569;
+            --border-color: #cbd5e1;
+            --banner-bg: #ffffff;
+            --shadow-card: 0 8px 24px rgba(15, 23, 42, 0.06);
+        }
+
+        html.dark {
+            --bg-main: #000000;
+            --bg-card: #0a0f1c;
+            --bg-sub: #111827;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --border-color: #1e293b;
+            --banner-bg: #000000;
+            --shadow-card: 0 10px 30px rgba(0, 0, 0, 0.55);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Tahoma, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-main);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding: 12px;
+            transition: background-color 0.25s ease, color 0.25s ease;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1140px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            padding-bottom: 40px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        @keyframes spinLed {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulseAlert {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.7); }
+            50% { box-shadow: 0 0 0 14px rgba(239, 68, 68, 0); }
+        }
+
+        /* Top Transparent-Style LED White Bordered Banner */
+        .led-banner-wrap {
+            position: relative;
+            border-radius: 22px;
+            padding: 3px;
+            overflow: hidden;
+            box-shadow: 0 0 24px rgba(255, 255, 255, 0.28);
+            background: rgba(148, 163, 184, 0.25);
+        }
+
+        .led-banner-wrap::before {
+            content: "";
+            position: absolute;
+            top: -150%;
+            left: -150%;
+            width: 400%;
+            height: 400%;
+            background: conic-gradient(
+                transparent 0deg,
+                transparent 235deg,
+                #ffffff 295deg,
+                #ffffff 335deg,
+                transparent 360deg
+            );
+            animation: spinLed 3.5s linear infinite;
+            z-index: 0;
+        }
+
+        .led-banner-inner {
+            position: relative;
+            z-index: 1;
+            background-color: var(--banner-bg);
+            border-radius: 19px;
+            padding: 16px 12px;
+            text-align: center;
+            transition: background-color 0.25s ease;
+        }
+
+        @keyframes letterFade5s {
+            0%, 100% { opacity: 1; transform: none; }
+            50% { opacity: 0.05; transform: none; }
+        }
+
+        .erest-title {
+            direction: ltr;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            font-size: clamp(1.9rem, 6.2vw, 3.2rem);
+            font-weight: 900;
+            letter-spacing: 0.04em;
+            color: #ef4444;
+            text-shadow: 0 2px 16px rgba(239, 68, 68, 0.35);
+            user-select: none;
+        }
+
+        .erest-char {
+            display: inline-block;
+            transform: none !important;
+            animation: letterFade5s 5s ease-in-out infinite;
+        }
+
+        /* Login Screen */
+        .login-wrapper {
+            min-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 12px;
+        }
+
+        .login-card {
+            width: 100%;
+            max-width: 440px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 26px;
+            padding: 24px 20px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .role-selector {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .role-btn {
+            padding: 14px 10px;
+            border-radius: 16px;
+            border: 2px solid var(--border-color);
+            background: var(--bg-sub);
+            color: var(--text-main);
+            font-size: 1rem;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.15s ease;
+        }
+
+        .role-btn.active {
+            border-color: #ef4444;
+            background: rgba(239, 68, 68, 0.12);
+            color: #ef4444;
+            box-shadow: 0 0 16px rgba(239, 68, 68, 0.2);
+        }
+
+        /* Top Controls Bar */
+        .controls-bar {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 12px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .controls-row-top {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .pill-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 13px;
+            border-radius: 13px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-sub);
+            color: var(--text-main);
+            font-size: 0.84rem;
+            font-weight: 800;
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .locked-date-pill {
+            cursor: default;
+            color: #f59e0b;
+            border-color: rgba(245, 158, 11, 0.45);
+        }
+
+        .role-badge-btn {
+            border-color: rgba(59, 130, 246, 0.45);
+            color: #3b82f6;
+        }
+
+        .btn-return-hero {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            padding: 15px 18px;
+            border-radius: 16px;
+            border: none;
+            background: linear-gradient(135deg, #059669, #10b981);
+            color: #ffffff;
+            font-size: 1.08rem;
+            font-weight: 900;
+            cursor: pointer;
+            box-shadow: 0 8px 22px rgba(16, 185, 129, 0.32);
+            transition: transform 0.14s ease;
+        }
+
+        .btn-return-hero.admin-readonly-hero {
+            background: linear-gradient(135deg, #1d4ed8, #2563eb);
+            box-shadow: 0 8px 22px rgba(37, 99, 235, 0.32);
+        }
+
+        .btn-return-hero:active {
+            transform: scale(0.98);
+        }
+
+        .out-count-badge {
+            background: rgba(0, 0, 0, 0.28);
+            padding: 4px 12px;
+            border-radius: 999px;
+            font-size: 0.84rem;
+            font-weight: 900;
+        }
+
+        .admin-view-only-pill {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            padding: 10px 14px;
+            border-radius: 14px;
+            background: rgba(59, 130, 246, 0.12);
+            border: 1px solid rgba(59, 130, 246, 0.4);
+            color: #3b82f6;
+            font-size: 0.86rem;
+            font-weight: 900;
+            user-select: none;
+            text-align: center;
+        }
+
+        /* Emergency 16-Hour Admin Banner */
+        .admin-16h-banner {
+            background: linear-gradient(135deg, #991b1b, #dc2626);
+            color: #ffffff;
+            border: 2px solid #fca5a5;
+            border-radius: 20px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            animation: pulseAlert 2s infinite;
+        }
+
+        .admin-16h-item {
+            background: rgba(0, 0, 0, 0.32);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 0.9rem;
+            font-weight: 800;
+        }
+
+        /* Diamond 5-Hookah Grid */
+        .diamond-section {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .diamond-row-two {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .diamond-row-center {
+            display: flex;
+            justify-content: center;
+        }
+
+        .diamond-row-center .hookah-card-wrap {
+            width: 100%;
+            max-width: 540px;
+        }
+
+        .three-col-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        @media (min-width: 640px) {
+            .three-col-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .hookah-card-wrap {
+            position: relative;
+            border-radius: 22px;
+            padding: 3px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.16s ease, opacity 0.2s ease;
+            user-select: none;
+            box-shadow: var(--shadow-card);
+            background: rgba(148, 163, 184, 0.2);
+        }
+
+        .hookah-card-wrap:active {
+            transform: scale(0.98);
+        }
+
+        .hookah-card-wrap.view-only-card {
+            cursor: default;
+        }
+
+        .hookah-card-wrap.view-only-card:active {
+            transform: none;
+        }
+
+        .hookah-card-wrap::before {
+            content: "";
+            position: absolute;
+            top: -150%;
+            left: -150%;
+            width: 400%;
+            height: 400%;
+            animation: spinLed 4s linear infinite;
+            z-index: 0;
+        }
+
+        .hookah-card-inner {
+            position: relative;
+            z-index: 1;
+            background-color: var(--bg-card);
+            border-radius: 19px;
+            padding: 14px 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            height: 100%;
+        }
+
+        .card-top-badges {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+        }
+
+        .badge-status {
+            font-size: 0.74rem;
+            font-weight: 900;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.16);
+            color: #10b981;
+        }
+
+        .badge-status.locked {
+            background: rgba(239, 68, 68, 0.18);
+            color: #ef4444;
+        }
+
+        .badge-total {
+            font-size: 0.74rem;
+            font-weight: 800;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: var(--bg-sub);
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+        }
+
+        .hookah-artwork-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 4px 0;
+        }
+
+        .flavor-pill {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 1.02rem;
+            font-weight: 900;
+            padding: 6px 14px;
+            border-radius: 12px;
+            background: var(--bg-sub);
+            border: 1px solid var(--border-color);
+            width: 100%;
+            text-align: center;
+        }
+
+        .avail-pill {
+            font-size: 0.82rem;
+            font-weight: 900;
+            color: #10b981;
+        }
+
+        .avail-pill.locked {
+            color: #ef4444;
+        }
+
+        /* 10 LED Border Colors */
+        .led-red::before { background: conic-gradient(transparent 0deg, transparent 220deg, #ef4444 300deg, #fca5a5 340deg, transparent 360deg); }
+        .led-red { box-shadow: 0 0 20px rgba(239, 68, 68, 0.38); }
+
+        .led-yellow::before { background: conic-gradient(transparent 0deg, transparent 220deg, #eab308 300deg, #fef08a 340deg, transparent 360deg); }
+        .led-yellow { box-shadow: 0 0 20px rgba(234, 179, 8, 0.38); }
+
+        .led-blue::before { background: conic-gradient(transparent 0deg, transparent 220deg, #3b82f6 300deg, #93c5fd 340deg, transparent 360deg); }
+        .led-blue { box-shadow: 0 0 24px rgba(59, 130, 246, 0.45); }
+
+        .led-green::before { background: conic-gradient(transparent 0deg, transparent 220deg, #22c55e 300deg, #86efac 340deg, transparent 360deg); }
+        .led-green { box-shadow: 0 0 20px rgba(34, 197, 94, 0.38); }
+
+        .led-white::before { background: conic-gradient(transparent 0deg, transparent 220deg, #ffffff 300deg, #e2e8f0 340deg, transparent 360deg); }
+        .led-white { box-shadow: 0 0 20px rgba(255, 255, 255, 0.32); }
+
+        .led-purple::before { background: conic-gradient(transparent 0deg, transparent 220deg, #a855f7 300deg, #d8b4fe 340deg, transparent 360deg); }
+        .led-purple { box-shadow: 0 0 22px rgba(168, 85, 247, 0.42); }
+
+        .led-orange::before { background: conic-gradient(transparent 0deg, transparent 220deg, #f97316 300deg, #fdba74 340deg, transparent 360deg); }
+        .led-orange { box-shadow: 0 0 22px rgba(249, 115, 22, 0.42); }
+
+        .led-pink::before { background: conic-gradient(transparent 0deg, transparent 220deg, #ec4899 300deg, #f9a8d4 340deg, transparent 360deg); }
+        .led-pink { box-shadow: 0 0 22px rgba(236, 72, 153, 0.42); }
+
+        .led-cyan::before { background: conic-gradient(transparent 0deg, transparent 220deg, #06b6d4 300deg, #67e8f9 340deg, transparent 360deg); }
+        .led-cyan { box-shadow: 0 0 22px rgba(6, 182, 212, 0.42); }
+
+        .led-gold::before { background: conic-gradient(transparent 0deg, transparent 220deg, #fbbf24 300deg, #fef08a 340deg, transparent 360deg); }
+        .led-gold { box-shadow: 0 0 22px rgba(251, 191, 36, 0.45); }
+
+        /* Admin Section Styles */
+        .admin-section {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            margin-top: 6px;
+        }
+
+        .admin-header-banner {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            box-shadow: var(--shadow-card);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        @media (min-width: 768px) {
+            .stats-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        .stat-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 18px;
+            padding: 14px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            font-weight: 800;
+            color: var(--text-muted);
+        }
+
+        .stat-value {
+            font-size: 1.35rem;
+            font-weight: 900;
+        }
+
+        .stat-sub {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--text-muted);
+        }
+
+        .supplies-card, .panel-card, .mgmt-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 16px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .supplies-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media (min-width: 640px) {
+            .supplies-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .supply-item {
+            background: var(--bg-sub);
+            border: 1px solid var(--border-color);
+            border-radius: 14px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .admin-mgmt-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 14px;
+        }
+
+        @media (min-width: 768px) {
+            .admin-mgmt-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .led-palette-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+        }
+
+        @media (min-width: 480px) {
+            .led-palette-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+        }
+
+        .led-swatch-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 9px 8px;
+            border-radius: 12px;
+            border: 2px solid var(--border-color);
+            background: var(--bg-sub);
+            color: var(--text-main);
+            font-size: 0.8rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: transform 0.12s ease, border-color 0.15s ease;
+        }
+
+        .led-swatch-btn.selected {
+            border-color: #ffffff;
+            transform: scale(1.03);
+            box-shadow: 0 0 14px rgba(255, 255, 255, 0.35);
+        }
+
+        .led-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            display: inline-block;
+            flex-shrink: 0;
+        }
+
+        .panel-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .panel-title {
+            font-size: 1rem;
+            font-weight: 900;
+        }
+
+        .table-scroll {
+            width: 100%;
+            overflow-x: auto;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 720px;
+            text-align: right;
+            font-size: 0.84rem;
+        }
+
+        th {
+            background: var(--bg-sub);
+            color: var(--text-muted);
+            font-weight: 900;
+            padding: 11px 12px;
+            border-bottom: 1px solid var(--border-color);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border-color);
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.78rem;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        .tag-in {
+            background: rgba(16, 185, 129, 0.16);
+            color: #10b981;
+        }
+
+        .tag-out {
+            background: rgba(245, 158, 11, 0.18);
+            color: #f59e0b;
+        }
+
+        .tag-warn {
+            background: rgba(239, 68, 68, 0.22);
+            color: #ef4444;
+        }
+
+        .tag-user {
+            background: rgba(59, 130, 246, 0.16);
+            color: #3b82f6;
+        }
+
+        .tag-loc {
+            background: rgba(168, 85, 247, 0.16);
+            color: #a855f7;
+        }
+
+        .tag-price {
+            background: rgba(245, 158, 11, 0.16);
+            color: #f59e0b;
+        }
+
+        .vip-green-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 3px 10px;
+            border-radius: 999px;
+            background: rgba(16, 185, 129, 0.22);
+            border: 1px solid #10b981;
+            color: #10b981;
+            font-size: 0.78rem;
+            font-weight: 900;
+        }
+
+        .vip-green-name {
+            color: #10b981 !important;
+            font-weight: 900 !important;
+        }
+
+        .staff-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 7px 12px;
+            border-radius: 12px;
+            background: var(--bg-sub);
+            border: 1px solid var(--border-color);
+            font-size: 0.86rem;
+            font-weight: 900;
+        }
+
+        .staff-del-btn {
+            background: rgba(239, 68, 68, 0.18);
+            color: #ef4444;
+            border: none;
+            border-radius: 8px;
+            padding: 3px 8px;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .flavor-edit-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 10px 12px;
+            border-radius: 14px;
+            background: var(--bg-sub);
+            border: 1px solid var(--border-color);
+        }
+
+        .mini-action-btn {
+            padding: 6px 10px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-size: 0.78rem;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        /* Modals */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.78);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 520px;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 18px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+        .modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 10px;
+        }
+
+        .btn-close {
+            width: 34px;
+            height: 34px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-sub);
+            color: var(--text-main);
+            font-size: 1.05rem;
+            font-weight: 900;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .field-label {
+            display: block;
+            font-size: 0.88rem;
+            font-weight: 900;
+            margin-bottom: 6px;
+        }
+
+        .text-input {
+            width: 100%;
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 2px solid var(--border-color);
+            background: var(--bg-sub);
+            color: var(--text-main);
+            font-size: 1rem;
+            font-weight: 800;
+            outline: none;
+        }
+
+        .text-input:focus {
+            border-color: #3b82f6;
+        }
+
+        .pill-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            direction: ltr;
+        }
+
+        .choice-btn {
+            padding: 9px 14px;
+            border-radius: 12px;
+            border: 2px solid var(--border-color);
+            background: var(--bg-sub);
+            color: var(--text-main);
+            font-size: 0.9rem;
+            font-weight: 900;
+            cursor: pointer;
+            transition: all 0.12s ease;
+        }
+
+        .choice-btn.active-carrier {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
+        }
+
+        .apt-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 8px;
+            direction: ltr;
+        }
+
+        .apt-btn {
+            padding: 13px 10px;
+            border-radius: 14px;
+            border: 2px solid var(--border-color);
+            background: var(--bg-sub);
+            color: var(--text-main);
+            font-size: 1.05rem;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .apt-btn.active-apt {
+            background: #059669;
+            border-color: #059669;
+            color: #ffffff;
+        }
+
+        .floor-box {
+            background: var(--bg-sub);
+            border: 1px solid rgba(16, 185, 129, 0.45);
+            border-radius: 16px;
+            padding: 12px;
+            display: none;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .floor-box.visible {
+            display: flex;
+        }
+
+        .floor-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            direction: ltr;
+        }
+
+        .floor-btn {
+            padding: 9px 4px;
+            border-radius: 10px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-card);
+            color: var(--text-main);
+            font-size: 0.9rem;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .floor-btn.active-floor {
+            background: #f59e0b;
+            border-color: #f59e0b;
+            color: #000000;
+        }
+
+        .error-msg {
+            color: #ef4444;
+            font-size: 0.82rem;
+            font-weight: 800;
+            display: none;
+            margin-top: 4px;
+        }
+
+        .error-msg.show {
+            display: block;
+        }
+
+        .modal-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 4px;
+        }
+
+        .btn-submit {
+            flex: 2;
+            padding: 13px;
+            border-radius: 14px;
+            border: none;
+            background: #f59e0b;
+            color: #000000;
+            font-size: 1rem;
+            font-weight: 900;
+            cursor: pointer;
+        }
+
+        .btn-cancel {
+            flex: 1;
+            padding: 13px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-sub);
+            color: var(--text-main);
+            font-size: 0.95rem;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .return-section-title {
+            font-size: 0.9rem;
+            font-weight: 900;
+            color: var(--text-muted);
+            padding: 4px 2px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .return-item-card {
+            width: 100%;
+            text-align: right;
+            background: var(--bg-sub);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .return-item-card.clickable {
+            cursor: pointer;
+            transition: transform 0.12s ease;
+        }
+
+        .return-item-card.clickable:active {
+            transform: scale(0.98);
+        }
+
+        .return-item-btn {
+            background: #10b981;
+            color: #ffffff;
+            padding: 8px 12px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 900;
+            white-space: nowrap;
+        }
+
+        /* Full-Screen 12-Hour & 16-Hour Overdue Alert Modal */
+        .overdue-modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(127, 29, 29, 0.94);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            z-index: 1500;
+            overflow-y: auto;
+        }
+
+        .overdue-modal-backdrop.open {
+            display: flex;
+        }
+
+        .overdue-box {
+            background: #0f172a;
+            color: #ffffff;
+            border: 3px solid #ef4444;
+            border-radius: 26px;
+            width: 100%;
+            max-width: 560px;
+            padding: 24px 20px;
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.85);
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            text-align: center;
+            animation: pulseAlert 1.8s infinite;
+        }
+
+        .overdue-card-detail {
+            background: rgba(239, 68, 68, 0.16);
+            border: 1px solid rgba(252, 165, 165, 0.45);
+            border-radius: 16px;
+            padding: 14px;
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 18px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #0f172a;
+            color: #ffffff;
+            border: 1px solid #334155;
+            padding: 12px 18px;
+            border-radius: 14px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            z-index: 1200;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+            display: none;
+            max-width: 92vw;
+            text-align: center;
+        }
+
+        .toast.show {
+            display: block;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-6px); }
+            75% { transform: translateX(6px); }
+        }
+        .shake { animation: shake 0.28s ease; }
+    </style>
+</head>
+<body>
+    <!-- LOGIN SCREEN -->
+    <div id="loginScreen" class="login-wrapper">
+        <div class="login-card">
+            <div class="led-banner-wrap">
+                <div class="led-banner-inner" style="padding: 12px 8px;">
+                    <div id="loginBannerText" class="erest-title" style="font-size: 2rem;" aria-label="ērest grocery"></div>
+                </div>
+            </div>
+
+            <div style="text-align:center;">
+                <h2 style="font-size:1.2rem;font-weight:900;">چوونەژوورەوە بۆ سیستەمی نێرگەلە</h2>
+                <p style="font-size:0.84rem;color:var(--text-muted);font-weight:700;margin-top:4px;">تکایە جۆری هەژمارەکەت هەڵبژێرە و وشەی نهێنی بنووسە</p>
+            </div>
+
+            <div class="role-selector">
+                <button type="button" id="selectCasherBtn" class="role-btn active">
+                    <span style="font-size:1.6rem;">🧑‍💼</span>
+                    <span>Casher (کاشێر)</span>
+                </button>
+                <button type="button" id="selectAdminBtn" class="role-btn">
+                    <span style="font-size:1.6rem;">🛡️</span>
+                    <span>Admin (ئەدمین)</span>
+                </button>
+            </div>
+
+            <form id="loginForm" style="display:flex;flex-direction:column;gap:12px;">
+                <div>
+                    <label class="field-label" for="loginPasswordInput">وشەی نهێنی (Password):</label>
+                    <input type="password" inputmode="numeric" id="loginPasswordInput" class="text-input" placeholder="وشەی نهێنی بنووسە..." autocomplete="off">
+                    <div id="loginErrorMsg" class="error-msg">⚠️ وشەی نهێنی هەڵەیە! دووبارە هەوڵبدەرەوە.</div>
+                </div>
+                <button type="submit" class="btn-submit" style="background:#ef4444;color:#ffffff;font-size:1.05rem;">چوونەژوورەوە 🔓</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APPLICATION -->
+    <div id="appContainer" class="container hidden">
+        <!-- 1. Top Spinning White LED Banner -->
+        <div class="led-banner-wrap">
+            <div class="led-banner-inner">
+                <div id="erestBannerText" class="erest-title" aria-label="ērest grocery"></div>
+            </div>
+        </div>
+
+        <!-- 2. Top Controls Bar -->
+        <div class="controls-bar">
+            <div class="controls-row-top">
+                <button type="button" id="themeToggleBtn" class="pill-btn">
+                    <span id="themeIcon">☀️</span>
+                    <span id="themeLabel">دۆخی ڕووناک</span>
+                </button>
+
+                <div class="pill-btn locked-date-pill" title="بەرواری قفڵکراوی ئەمڕۆ">
+                    <span>🔒</span>
+                    <span id="lockedTodayDate" dir="ltr">2026/12/13</span>
+                </div>
+
+                <button type="button" id="switchAccountBtn" class="pill-btn role-badge-btn" title="گۆڕینی هەژمار">
+                    <span id="activeRoleBadge">Casher</span>
+                    <span>🔄 گۆڕینی هەژمار</span>
+                </button>
+            </div>
+
+            <!-- Visible to BOTH Casher (Action) & Admin (View-Only Inspection) -->
+            <button type="button" id="openReturnModalBtn" class="btn-return-hero">
+                <span id="heroReturnBtnTitle">🔄 هێنانەوەی نێرگەلە</span>
+                <span id="heroOutCountBadge" class="out-count-badge">٠ لە دەرەوەن</span>
+            </button>
+
+            <div id="adminViewOnlyBanner" class="admin-view-only-pill hidden">
+                <span>👁️ دۆخی چاودێری ئەدمین — دەتوانیت هەموو داتاکان و لیستی هێنانەوە ببینیت (بەبێ دەستکاریکردن)</span>
+            </div>
+        </div>
+
+        <!-- 3. CRITICAL 16-HOUR ADMIN ALERT BANNER -->
+        <div id="admin16hAlertBanner" class="admin-16h-banner hidden">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                <div style="font-size:1.1rem;font-weight:900;">🚨 ئاگاداری بەپەلە بۆ ئەدمین: نێرگەلە ١٦ کاتژمێر تێپەڕیوە و نەهاتووەتەوە!</div>
+                <span style="background:#000000;padding:4px 10px;border-radius:999px;font-size:0.8rem;font-weight:900;" id="admin16hCountBadge">0 نێرگەلە</span>
+            </div>
+            <div id="admin16hList" style="display:flex;flex-direction:column;gap:8px;"></div>
+        </div>
+
+        <!-- 4. Hookah Inventory Grid (Visible to Both Casher & Admin) -->
+        <div class="diamond-section" id="diamondGrid">
+            <div class="diamond-row-two" id="topRowCards"></div>
+            <div class="diamond-row-center" id="centerRowCard"></div>
+            <div class="diamond-row-two" id="bottomRowCards"></div>
+            <div class="three-col-grid hidden" id="multiRowCards"></div>
+        </div>
+
+        <!-- 5. ADMIN ONLY DASHBOARD -->
+        <div id="adminDashboardSection" class="admin-section hidden">
+            <div class="admin-header-banner">
+                <div>
+                    <div style="font-size:1.15rem;font-weight:900;">🛡️ پانێڵی بەڕێوەبەر (Admin Dashboard)</div>
+                    <div style="font-size:0.8rem;color:var(--text-muted);font-weight:700;">هەموو داتاکان بە هەمیشەیی پارێزراون و بە Refresh ناسڕێنەوە</div>
+                </div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                    <span class="tag tag-price" style="font-size:0.84rem;padding:6px 12px;">نرخی هەر نێرگەلەیەک: 12,000 دینار</span>
+                    <button type="button" id="testOverdueAlertBtn" class="mini-action-btn" style="border-color:#ef4444;color:#ef4444;">🔔 تاقیکردنەوەی ئاگادارکردنەوە (١٢/١٦ کاتژمێر)</button>
+                </div>
+            </div>
+
+            <!-- Admin Management: Add/Edit Hookahs (with ALL LED Colors) & Manage Delivery Staff -->
+            <div class="admin-mgmt-grid">
+                <!-- Card A: Add / Edit Hookah Flavors & Full LED Color Palette -->
+                <div class="mgmt-card">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                        <div style="font-size:1rem;font-weight:900;">💨 زیادکردن و دەستکاریکردنی نێرگەلە + ڕەنگی LED</div>
+                        <span class="tag tag-loc" id="totalFlavorsCountBadge">٥ جۆر</span>
+                    </div>
+                    <p style="font-size:0.78rem;color:var(--text-muted);font-weight:700;">
+                        ئەگەر ناوی تامێکی دووبارە بنووسیت، تەنها ژمارەی دانەی زیاد دەبێت. ئەگەر تامێکی نوێ بێت، ڕیزبەندییەکە دەبێتە ٣ بە ٣ (٦، ٧، ٨...).
+                    </p>
+
+                    <form id="addFlavorForm" style="display:flex;flex-direction:column;gap:10px;">
+                        <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;">
+                            <div>
+                                <label class="field-label" for="newFlavorNameInput">ناوی تامی نێرگەلە:</label>
+                                <input type="text" id="newFlavorNameInput" class="text-input" placeholder="نموونە: شوتی نەعنا..." autocomplete="off">
+                            </div>
+                            <div>
+                                <label class="field-label" for="newFlavorQtyInput">ژمارەی دانە:</label>
+                                <input type="number" id="newFlavorQtyInput" class="text-input" min="1" max="50" value="1">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="field-label">هەموو ڕەنگەکانی LED (ڕەنگی چوارچێوەکە دیاری بکە):</label>
+                            <div id="newFlavorLedPalette" class="led-palette-grid"></div>
+                        </div>
+
+                        <button type="submit" class="btn-submit" style="background:#3b82f6;color:#ffffff;">➕ زیادکردنی نێرگەلە</button>
+                    </form>
+
+                    <div style="border-top:1px solid var(--border-color);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+                        <div style="font-size:0.84rem;font-weight:900;color:var(--text-muted);">دەستکاریکردنی ناو، ژمارە، و ڕەنگی LEDـی نێرگەلەکان:</div>
+                        <div id="adminFlavorManageList" style="display:flex;flex-direction:column;gap:6px;max-height:230px;overflow-y:auto;"></div>
+                    </div>
+                </div>
+
+                <!-- Card B: Manage Delivery Staff -->
+                <div class="mgmt-card">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                        <div style="font-size:1rem;font-weight:900;">🧑‍💼 بەڕێوەبردنی کارمەندەکانی گەیاندن</div>
+                        <span class="tag tag-user" id="staffCountBadge">٥ کارمەند</span>
+                    </div>
+                    <p style="font-size:0.78rem;color:var(--text-muted);font-weight:700;">
+                        هەر کارمەندێک لێرە زیادی بکەیت، ڕاستەوخۆ لای کاشێر لە کاتی ناردنی ئۆردەر دەردەکەوێت.
+                    </p>
+
+                    <form id="addStaffForm" style="display:flex;gap:8px;">
+                        <input type="text" id="newStaffNameInput" class="text-input" placeholder="ناوی کارمەندی نوێ..." autocomplete="off">
+                        <button type="submit" class="btn-submit" style="flex:0 0 auto;padding:0 18px;background:#10b981;color:#ffffff;">➕ زیادکردن</button>
+                    </form>
+
+                    <div id="adminStaffList" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;"></div>
+                </div>
+            </div>
+
+            <!-- Financial & Inventory KPIs -->
+            <div class="stats-grid">
+                <div class="stat-box">
+                    <div class="stat-label">ماوە لە مارکێت (کۆگا)</div>
+                    <div class="stat-value" style="color:#10b981;" id="statAvailable">6 / 6</div>
+                    <div class="stat-sub" id="statOutSub">0 نێرگەلە لە دەرەوەیە</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">کۆی نێرگەلەی فرۆشراو</div>
+                    <div class="stat-value" style="color:#3b82f6;" id="statSoldCount">0</div>
+                    <div class="stat-sub" id="statReturnedSub">گەڕاوەتەوە: 0 دانە</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">کۆی گشتی داهات (دینار)</div>
+                    <div class="stat-value" style="color:#f59e0b;" id="statTotalRevenue">0 د.ع</div>
+                    <div class="stat-sub">ژمارەی فرۆش × ١٢,٠٠٠ دینار</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">داهاتی ئەمڕۆ (<span id="todayRevenueDateLabel"></span>)</div>
+                    <div class="stat-value" style="color:#a855f7;" id="statTodayRevenue">0 د.ع</div>
+                    <div class="stat-sub" id="statTodayCountSub">0 نێرگەلەی ئەمڕۆ</div>
+                </div>
+            </div>
+
+            <!-- Consumed Supplies Calculator (5 Charcoal + 3 Small Grommets + 1 Hose per Hookah) -->
+            <div class="supplies-card">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                    <div style="font-size:1.02rem;font-weight:900;">📦 حیسابی کەرەستە سەرفکراوەکان (بەپێی ژمارەی فرۆش)</div>
+                    <span class="tag tag-out">هەر ١ نێرگەلە = ٥ ڕەژوو + ٣ لاستیکی سەری بچووک + ١ سۆندە</span>
+                </div>
+
+                <div class="supplies-grid">
+                    <div class="supply-item">
+                        <div>
+                            <div style="font-size:0.85rem;font-weight:900;color:var(--text-muted);">🔥 خەڵوز / ڕەژوو (5×)</div>
+                            <div style="font-size:1.45rem;font-weight:900;color:#ef4444;margin-top:2px;" id="supplyCharcoal">0 دانە</div>
+                        </div>
+                        <div style="font-size:1.8rem;">⬛</div>
+                    </div>
+
+                    <div class="supply-item">
+                        <div>
+                            <div style="font-size:0.85rem;font-weight:900;color:var(--text-muted);">⭕ لاستیکی سەری نێرگەلەی بچووک (3×)</div>
+                            <div style="font-size:1.45rem;font-weight:900;color:#f59e0b;margin-top:2px;" id="supplyGrommets">0 دانە</div>
+                        </div>
+                        <div style="font-size:1.8rem;">🔘</div>
+                    </div>
+
+                    <div class="supply-item">
+                        <div>
+                            <div style="font-size:0.85rem;font-weight:900;color:var(--text-muted);">〰️ سۆندەی نێرگەلە (1×)</div>
+                            <div style="font-size:1.45rem;font-weight:900;color:#3b82f6;margin-top:2px;" id="supplyHoses">0 دانە</div>
+                        </div>
+                        <div style="font-size:1.8rem;">➰</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Full Orders Log Table -->
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div class="panel-title">📋 هەموو تۆمارەکانی فرۆشتن و گەڕانەوە (داتای هەمیشەیی)</div>
+                    <span class="tag tag-in" id="totalRecordsBadge">کۆی تۆمار: 0</span>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th>جۆری نێرگەلە</th>
+                                <th>ناو / ژمارەی ئۆردەر (VIP)</th>
+                                <th>کارمەند</th>
+                                <th>بینا (شوقە) / نهۆم / دەرگا</th>
+                                <th>بڕی پارە</th>
+                                <th>بەروار و کاتی ڕۆیشتن</th>
+                                <th>بەروار و کاتی هاتنەوە</th>
+                                <th>ماوەی دەرەوە / دۆخ</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ordersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- TOP Customers & VIP Leaderboard -->
+            <div class="panel-card">
+                <div class="panel-header">
+                    <div class="panel-title">🏆 TOP موشتەرییەکان و لیستی VIP (لە ٣یەم داواکارییەوە دەبێتە VIP بە ڕەنگی سەوز)</div>
+                    <span class="tag tag-in" id="vipCountBadge">VIP: 0 موشتەری</span>
+                </div>
+                <div class="table-scroll">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>پلە (TOP)</th>
+                                <th>ناوی موشتەری / دواین ئۆردەر</th>
+                                <th>بینا (شوقە)</th>
+                                <th>نهۆم</th>
+                                <th>ژمارەی دەرگا</th>
+                                <th>ژمارەی داواکاری</th>
+                                <th>پلەی موشتەری</th>
+                                <th>کۆی پارەی خەرجکراو</th>
+                            </tr>
+                        </thead>
+                        <tbody id="topCustomersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Send Order Modal (Casher Only) -->
+    <div id="orderModal" class="modal-backdrop">
+        <div class="modal-box">
+            <div class="modal-head">
+                <div>
+                    <div id="modalFlavorTitle" style="font-size:1.1rem;font-weight:900;">ناردنی نێرگەلە</div>
+                    <div id="modalLiveDateTime" style="font-size:0.8rem;color:#f59e0b;font-weight:800;margin-top:2px;" dir="ltr"></div>
+                </div>
+                <button type="button" id="closeOrderModalBtn" class="btn-close">✕</button>
+            </div>
+
+            <form id="sendOrderForm" style="display:flex;flex-direction:column;gap:12px;">
+                <div>
+                    <label class="field-label" for="orderNameInput">ناوی ئۆردەر یان ژمارەی ئۆردەر:</label>
+                    <input type="text" id="orderNameInput" class="text-input" placeholder="نموونە: 105 یان ناوی کڕیار..." autocomplete="off">
+                    <div id="errOrderName" class="error-msg">⚠️ تکایە ناو یان ژمارەی ئۆردەر بنووسە!</div>
+                </div>
+
+                <div>
+                    <label class="field-label">کێ نێرگەلەکە دەبات؟ (دەستنیشان بکە):</label>
+                    <div id="carrierGrid" class="pill-grid"></div>
+                    <div id="errCarrier" class="error-msg">⚠️ تکایە یەکێک لە ناوەکان دەستنیشان بکە!</div>
+                </div>
+
+                <div>
+                    <label class="field-label">بینا / شوقە دەستنیشان بکە:</label>
+                    <div id="apartmentGrid" class="apt-grid"></div>
+                    <div id="errApartment" class="error-msg">⚠️ تکایە بینا / شوقەکە دەستنیشان بکە!</div>
+                </div>
+
+                <!-- Dynamic Floor (1-20) & Door Number -->
+                <div id="floorDoorBox" class="floor-box">
+                    <div>
+                        <label class="field-label">ژمارەی نهۆم (١ تا ٢٠ دەستنیشان بکە):</label>
+                        <div id="floorGrid" class="floor-grid"></div>
+                        <div id="errFloor" class="error-msg">⚠️ تکایە ژمارەی نهۆم دەستنیشان بکە!</div>
+                    </div>
+                    <div>
+                        <label class="field-label" for="doorInput">ژمارەی دەرگا بنووسە:</label>
+                        <input type="text" id="doorInput" class="text-input" placeholder="نموونە: 14" autocomplete="off">
+                        <div id="errDoor" class="error-msg">⚠️ تکایە ژمارەی دەرگاکە بنووسە!</div>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="submit" class="btn-submit">🚀 تۆمارکردن و ناردن</button>
+                    <button type="button" id="cancelOrderModalBtn" class="btn-cancel">پاشگەزبوونەوە</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Return Hookah Modal (Casher = Interactive Return, Admin = View-Only Inspection) -->
+    <div id="returnModal" class="modal-backdrop">
+        <div class="modal-box">
+            <div class="modal-head">
+                <div>
+                    <div id="returnModalTitle" style="font-size:1.1rem;font-weight:900;">🔄 هێنانەوەی نێرگەلە بۆ مارکێت</div>
+                    <div id="returnModalSubtitle" style="font-size:0.8rem;color:var(--text-muted);font-weight:700;">کام نێرگەلە گەڕاوەتەوە؟ بە ١ کلیک دیاری بکە</div>
+                </div>
+                <button type="button" id="closeReturnModalBtn" class="btn-close">✕</button>
+            </div>
+            <div id="returnListContainer" style="display:flex;flex-direction:column;gap:10px;"></div>
+        </div>
+    </div>
+
+    <!-- Locked Warning Modal -->
+    <div id="lockedModal" class="modal-backdrop">
+        <div class="modal-box" style="max-width:400px;text-align:center;">
+            <div style="font-size:2.4rem;">🔒</div>
+            <div style="font-size:1.15rem;font-weight:900;color:#ef4444;">ئەم نێرگەلەیە قفڵە!</div>
+            <p id="lockedModalMsg" style="font-size:0.92rem;font-weight:700;line-height:1.6;"></p>
+            <button type="button" id="closeLockedModalBtn" class="btn-submit" style="background:#ef4444;color:#fff;">باشە، تێگەیشتم</button>
+        </div>
+    </div>
+
+    <!-- Admin Edit Flavor Modal (Name, Stock, & Full LED Color Palette) -->
+    <div id="editFlavorModal" class="modal-backdrop">
+        <div class="modal-box">
+            <div class="modal-head">
+                <div style="font-size:1.1rem;font-weight:900;">✏️ دەستکاریکردنی نێرگەلە و ڕەنگی LED</div>
+                <button type="button" id="closeEditFlavorModalBtn" class="btn-close">✕</button>
+            </div>
+            <form id="editFlavorForm" style="display:flex;flex-direction:column;gap:12px;">
+                <div>
+                    <label class="field-label" for="editFlavorNameInput">ناوی نێرگەلە:</label>
+                    <input type="text" id="editFlavorNameInput" class="text-input" required>
+                </div>
+                <div>
+                    <label class="field-label" for="editFlavorQtyInput">کۆی ژمارەی دانەکان:</label>
+                    <input type="number" id="editFlavorQtyInput" class="text-input" min="1" max="50" required>
+                </div>
+                <div>
+                    <label class="field-label">ڕەنگی LED هەڵبژێرە (هەموو ڕەنگەکان):</label>
+                    <div id="editFlavorLedPalette" class="led-palette-grid"></div>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-submit" style="background:#10b981;color:#ffffff;">💾 پاشەکەوتکردن</button>
+                    <button type="button" id="cancelEditFlavorModalBtn" class="btn-cancel">پاشگەزبوونەوە</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- FULL-SCREEN 12-HOUR (EVERY 2 MIN) & 16-HOUR OVERDUE ALERT MODAL -->
+    <div id="overdueAlertModal" class="overdue-modal-backdrop">
+        <div class="overdue-box">
+            <div style="font-size:3.2rem;line-height:1;">🚨⚠️</div>
+            <div id="overdueModalHeadline" style="font-size:1.4rem;font-weight:900;color:#fca5a5;">
+                ⚠️ ئاگاداربە نێرگەلە نەهاتووەتەوە، بیهێنەوە!
+            </div>
+            <div id="overdueModalSubtext" style="font-size:0.94rem;font-weight:800;color:#e2e8f0;">
+                ئەم نێرگەلانە زیاتر لە ١٢ کاتژمێرە لە دەرەوەن و هێشتا نەگەڕاونەتەوە مارکێت:
+            </div>
+            <div id="overdueAlertItemsList" style="display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow-y:auto;"></div>
+            <button type="button" id="dismissOverdueModalBtn" class="btn-submit" style="background:#ef4444;color:#ffffff;font-size:1.05rem;padding:15px;">
+                باشە، ئاگادارم (هەموو ٢ خولەک جارێک ئاگادارت دەکاتەوە)
+            </button>
+        </div>
+    </div>
+
+    <div id="toastBox" class="toast"></div>
+
+    <script>
+        (function () {
+            const STORAGE_KEY = 'erest_hookah_permanent_db_v1';
+            const FLAVORS_KEY = 'erest_hookah_flavors_db_v1';
+            const CARRIERS_KEY = 'erest_hookah_carriers_db_v1';
+            const THEME_KEY = 'erest_hookah_theme_v5';
+            const SESSION_KEY = 'erest_hookah_active_role_v1';
+
+            const PRICE_PER_HOOKAH = 12000;
+            const CHARCOAL_PER_HOOKAH = 5;
+            const GROMMETS_PER_HOOKAH = 3;
+            const HOSE_PER_HOOKAH = 1;
+
+            const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
+            const SIXTEEN_HOURS_MS = 16 * 60 * 60 * 1000;
+            const TWO_MINUTES_MS = 2 * 60 * 1000;
+
+            const LED_COLORS = [
+                { id: 'led-red', name: 'سوور', hex: '#ef4444' },
+                { id: 'led-yellow', name: 'زەرد', hex: '#eab308' },
+                { id: 'led-blue', name: 'شین', hex: '#3b82f6' },
+                { id: 'led-green', name: 'سەوز', hex: '#22c55e' },
+                { id: 'led-white', name: 'سپی', hex: '#ffffff' },
+                { id: 'led-purple', name: 'مۆر', hex: '#a855f7' },
+                { id: 'led-orange', name: 'پرتەقاڵی', hex: '#f97316' },
+                { id: 'led-pink', name: 'پەمەیی', hex: '#ec4899' },
+                { id: 'led-cyan', name: 'فیرووزی', hex: '#06b6d4' },
+                { id: 'led-gold', name: 'ئاڵتوونی', hex: '#fbbf24' }
+            ];
+
+            const DEFAULT_FLAVORS = [
+                { id: 'double_apple', name: 'دوو سێو', total: 1, led: 'led-red', pos: 'top', icon: '🍎' },
+                { id: 'lemon_mint', name: 'لیمۆ نەعنا', total: 1, led: 'led-yellow', pos: 'top', icon: '🍋' },
+                { id: 'english', name: 'ئینگلیزی', total: 2, led: 'led-blue', pos: 'center', icon: '👑' },
+                { id: 'gum_mint', name: 'بنێشت نەعنا', total: 1, led: 'led-green', pos: 'bottom', icon: '🌿' },
+                { id: 'baghdadi', name: 'بەغدادی', total: 1, led: 'led-white', pos: 'bottom', icon: '⭐' }
+            ];
+
+            const DEFAULT_CARRIERS = ['Yousf', 'dana', 'rover', 'karox', 'karmandi market'];
+            const APARTMENTS = ['A1', 'A2', 'A3', 'A4', 'A5', 'E1', 'E2', 'B1', 'B2'];
+
+            let flavors = [];
+            let carriers = [];
+            let orders = [];
+            let selectedLoginRole = 'casher';
+            let currentRole = null; // 'casher' | 'admin'
+            let activeFlavorId = null;
+            let chosenCarrier = null;
+            let chosenApartment = null;
+            let chosenFloor = null;
+            let last12hPopupTimestamp = 0;
+
+            let selectedNewLed = 'led-purple';
+            let editingFlavorId = null;
+            let selectedEditLed = 'led-blue';
+
+            function getTodayStr() {
+                const d = new Date();
+                const y = d.getFullYear();
+                const m = String(d.getMonth() + 1).padStart(2, '0');
+                const day = String(d.getDate()).padStart(2, '0');
+                return `${y}/${m}/${day}`;
+            }
+
+            function getNowTime12h() {
+                const d = new Date();
+                let h = d.getHours();
+                const m = String(d.getMinutes()).padStart(2, '0');
+                const s = String(d.getSeconds()).padStart(2, '0');
+                const ampm = h >= 12 ? 'PM' : 'AM';
+                h = h % 12;
+                if (h === 0) h = 12;
+                return `${String(h).padStart(2, '0')}:${m}:${s} ${ampm}`;
+            }
+
+            function parseOrderDepartedMs(ord) {
+                if (typeof ord.departedAtMs === 'number' && !isNaN(ord.departedAtMs)) {
+                    return ord.departedAtMs;
+                }
+                try {
+                    if (ord.departedDate && ord.departedTime) {
+                        const [y, m, d] = ord.departedDate.split('/').map(Number);
+                        const [timePart, ampm] = ord.departedTime.split(' ');
+                        let [hh, mm, ss] = timePart.split(':').map(Number);
+                        if (ampm === 'PM' && hh < 12) hh += 12;
+                        if (ampm === 'AM' && hh === 12) hh = 0;
+                        const dt = new Date(y, m - 1, d, hh, mm, ss || 0);
+                        if (!isNaN(dt.getTime())) return dt.getTime();
+                    }
+                } catch (e) {}
+                return Date.now();
+            }
+
+            function formatElapsedDuration(ms) {
+                const totalMins = Math.max(0, Math.floor(ms / 60000));
+                const hrs = Math.floor(totalMins / 60);
+                const mins = totalMins % 60;
+                if (hrs > 0) {
+                    return `${hrs} کاتژمێر و ${mins} خولەک`;
+                }
+                return `${mins} خولەک`;
+            }
+
+            function formatIQD(num) {
+                return Number(num || 0).toLocaleString('en-US') + ' د.ع';
+            }
+
+            function escapeHtml(str) {
+                return String(str || '')
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;');
+            }
+
+            function showToast(msg) {
+                const el = document.getElementById('toastBox');
+                el.textContent = msg;
+                el.classList.add('show');
+                clearTimeout(window._toastTimer);
+                window._toastTimer = setTimeout(() => el.classList.remove('show'), 3400);
+            }
+
+            function loadOrders() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed)) {
+                            orders = parsed;
+                            return;
+                        }
+                    }
+                    orders = [];
+                } catch (e) {
+                    orders = [];
+                }
+            }
+
+            function saveOrders() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+                } catch (e) {}
+            }
+
+            function loadFlavorsAndCarriers() {
+                try {
+                    const rawFlavors = localStorage.getItem(FLAVORS_KEY);
+                    if (rawFlavors) {
+                        const parsedF = JSON.parse(rawFlavors);
+                        if (Array.isArray(parsedF) && parsedF.length > 0) {
+                            flavors = parsedF;
+                        } else {
+                            flavors = JSON.parse(JSON.stringify(DEFAULT_FLAVORS));
+                        }
+                    } else {
+                        flavors = JSON.parse(JSON.stringify(DEFAULT_FLAVORS));
+                    }
+                } catch (e) {
+                    flavors = JSON.parse(JSON.stringify(DEFAULT_FLAVORS));
+                }
+
+                try {
+                    const rawCarriers = localStorage.getItem(CARRIERS_KEY);
+                    if (rawCarriers) {
+                        const parsedC = JSON.parse(rawCarriers);
+                        if (Array.isArray(parsedC) && parsedC.length > 0) {
+                            carriers = parsedC;
+                        } else {
+                            carriers = [...DEFAULT_CARRIERS];
+                        }
+                    } else {
+                        carriers = [...DEFAULT_CARRIERS];
+                    }
+                } catch (e) {
+                    carriers = [...DEFAULT_CARRIERS];
+                }
+            }
+
+            function saveFlavors() {
+                try {
+                    localStorage.setItem(FLAVORS_KEY, JSON.stringify(flavors));
+                } catch (e) {}
+            }
+
+            function saveCarriers() {
+                try {
+                    localStorage.setItem(CARRIERS_KEY, JSON.stringify(carriers));
+                } catch (e) {}
+            }
+
+            function buildAnimatedBanner(elementId) {
+                const container = document.getElementById(elementId);
+                if (!container) return;
+                const text = 'ērest grocery';
+                container.innerHTML = '';
+                for (let i = 0; i < text.length; i++) {
+                    const span = document.createElement('span');
+                    span.className = 'erest-char';
+                    span.style.animationDelay = `${(i * 0.28).toFixed(2)}s`;
+                    span.innerHTML = text[i] === ' ' ? '&nbsp;' : text[i];
+                    container.appendChild(span);
+                }
+            }
+
+            function initTheme() {
+                const saved = localStorage.getItem(THEME_KEY) || 'dark';
+                applyTheme(saved);
+                document.getElementById('themeToggleBtn').addEventListener('click', () => {
+                    const isDark = document.documentElement.classList.contains('dark');
+                    applyTheme(isDark ? 'light' : 'dark');
+                });
+            }
+
+            function applyTheme(mode) {
+                const html = document.documentElement;
+                const icon = document.getElementById('themeIcon');
+                const label = document.getElementById('themeLabel');
+                if (mode === 'dark') {
+                    html.classList.add('dark');
+                    icon.textContent = '☀️';
+                    label.textContent = 'دۆخی ڕووناک';
+                } else {
+                    html.classList.remove('dark');
+                    icon.textContent = '🌙';
+                    label.textContent = 'دۆخی تاریک';
+                }
+                try { localStorage.setItem(THEME_KEY, mode); } catch (e) {}
+            }
+
+            function getLuxuryHookahSvg() {
+                return `
+                <svg viewBox="0 0 140 165" width="94" height="112" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="goldMetal" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#fef08a"/>
+                            <stop offset="30%" stop-color="#f59e0b"/>
+                            <stop offset="65%" stop-color="#b45309"/>
+                            <stop offset="100%" stop-color="#fde047"/>
+                        </linearGradient>
+                        <linearGradient id="goldHighlight" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#fffbeb"/>
+                            <stop offset="50%" stop-color="#eab308"/>
+                            <stop offset="100%" stop-color="#92400e"/>
+                        </linearGradient>
+                        <linearGradient id="whitePorcelain" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#cbd5e1"/>
+                            <stop offset="28%" stop-color="#ffffff"/>
+                            <stop offset="65%" stop-color="#f8fafc"/>
+                            <stop offset="100%" stop-color="#94a3b8"/>
+                        </linearGradient>
+                        <radialGradient id="coalGlow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#ef4444"/>
+                            <stop offset="70%" stop-color="#991b1b"/>
+                            <stop offset="100%" stop-color="#1e293b"/>
+                        </radialGradient>
+                    </defs>
+                    <ellipse cx="70" cy="11" rx="9" ry="3.5" fill="url(#coalGlow)"/>
+                    <path d="M56 13 H84 L80 28 H60 Z" fill="#1e293b" stroke="url(#goldMetal)" stroke-width="2"/>
+                    <rect x="61" y="28" width="18" height="4" rx="2" fill="url(#goldMetal)"/>
+                    <path d="M42 33 Q70 38 98 33 L93 37 Q70 41 47 37 Z" fill="url(#goldMetal)"/>
+                    <ellipse cx="70" cy="33" rx="28" ry="3" fill="url(#goldHighlight)"/>
+                    <rect x="65" y="37" width="10" height="48" rx="3" fill="url(#goldMetal)"/>
+                    <ellipse cx="70" cy="48" rx="9" ry="5" fill="url(#goldHighlight)" stroke="#78350f" stroke-width="1"/>
+                    <ellipse cx="70" cy="61" rx="11" ry="6.5" fill="url(#goldMetal)" stroke="#78350f" stroke-width="1"/>
+                    <circle cx="70" cy="61" r="3" fill="#ffffff" opacity="0.85"/>
+                    <ellipse cx="70" cy="74" rx="8.5" ry="4.5" fill="url(#goldHighlight)" stroke="#78350f" stroke-width="1"/>
+                    <path d="M75 79 L86 73 L89 78 L77 84 Z" fill="url(#goldMetal)"/>
+                    <path d="M65 79 L54 74 L52 79 L63 84 Z" fill="url(#goldMetal)"/>
+                    <path d="M87 76 C122 68, 128 112, 96 138 C68 159, 24 152, 16 132 C12 122, 22 114, 34 116"
+                          stroke="#1e293b" stroke-width="6" stroke-linecap="round"/>
+                    <path d="M87 76 C122 68, 128 112, 96 138 C68 159, 24 152, 16 132"
+                          stroke="url(#goldMetal)" stroke-width="1.5" stroke-dasharray="5 5" stroke-linecap="round"/>
+                    <line x1="26" y1="117" x2="46" y2="112" stroke="url(#goldMetal)" stroke-width="5" stroke-linecap="round"/>
+                    <rect x="57" y="84" width="26" height="6" rx="3" fill="url(#goldMetal)"/>
+                    <path d="M56 90 H84 L103 134 C106 144, 96 151, 70 151 C44 151, 34 144, 37 134 Z"
+                          fill="url(#whitePorcelain)" stroke="url(#goldMetal)" stroke-width="2.5"/>
+                    <path d="M47 111 Q70 116 93 111" stroke="url(#goldMetal)" stroke-width="3" fill="none"/>
+                    <path d="M40 129 Q70 135 100 129" stroke="url(#goldMetal)" stroke-width="3.5" fill="none"/>
+                    <path d="M38 139 Q70 145 102 139 L99 149 Q70 155 41 149 Z" fill="url(#goldMetal)"/>
+                </svg>`;
+            }
+
+            // Login & Session Handling
+            function initLoginSystem() {
+                const casherBtn = document.getElementById('selectCasherBtn');
+                const adminBtn = document.getElementById('selectAdminBtn');
+                const passInput = document.getElementById('loginPasswordInput');
+                const errEl = document.getElementById('loginErrorMsg');
+
+                casherBtn.addEventListener('click', () => {
+                    selectedLoginRole = 'casher';
+                    casherBtn.classList.add('active');
+                    adminBtn.classList.remove('active');
+                    errEl.classList.remove('show');
+                    passInput.value = '';
+                    passInput.focus();
+                });
+
+                adminBtn.addEventListener('click', () => {
+                    selectedLoginRole = 'admin';
+                    adminBtn.classList.add('active');
+                    casherBtn.classList.remove('active');
+                    errEl.classList.remove('show');
+                    passInput.value = '';
+                    passInput.focus();
+                });
+
+                passInput.addEventListener('input', () => errEl.classList.remove('show'));
+
+                document.getElementById('loginForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const pwd = passInput.value.trim();
+                    if (selectedLoginRole === 'casher' && pwd === '123') {
+                        enterApp('casher');
+                    } else if (selectedLoginRole === 'admin' && pwd === '9999') {
+                        enterApp('admin');
+                    } else {
+                        errEl.classList.add('show');
+                        passInput.classList.remove('shake');
+                        void passInput.offsetWidth;
+                        passInput.classList.add('shake');
+                    }
+                });
+
+                document.getElementById('switchAccountBtn').addEventListener('click', () => {
+                    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+                    currentRole = null;
+                    document.getElementById('appContainer').classList.add('hidden');
+                    document.getElementById('loginScreen').classList.remove('hidden');
+                    passInput.value = '';
+                    errEl.classList.remove('show');
+                });
+
+                try {
+                    const savedRole = localStorage.getItem(SESSION_KEY);
+                    if (savedRole === 'casher' || savedRole === 'admin') {
+                        enterApp(savedRole);
+                    }
+                } catch (e) {}
+            }
+
+            function enterApp(role) {
+                currentRole = role;
+                try { localStorage.setItem(SESSION_KEY, role); } catch (e) {}
+
+                document.getElementById('loginScreen').classList.add('hidden');
+                document.getElementById('appContainer').classList.remove('hidden');
+
+                const roleBadge = document.getElementById('activeRoleBadge');
+                const adminSec = document.getElementById('adminDashboardSection');
+                const returnBtn = document.getElementById('openReturnModalBtn');
+                const heroReturnTitle = document.getElementById('heroReturnBtnTitle');
+                const adminViewBanner = document.getElementById('adminViewOnlyBanner');
+
+                returnBtn.classList.remove('hidden');
+
+                if (role === 'admin') {
+                    roleBadge.textContent = '🛡️ Admin';
+                    adminSec.classList.remove('hidden');
+                    returnBtn.classList.add('admin-readonly-hero');
+                    heroReturnTitle.textContent = '👁️ هێنانەوەی نێرگەلە (تەنها بینینی کێ بردوویەتی و چی گەڕاوەتەوە)';
+                    adminViewBanner.classList.remove('hidden');
+                } else {
+                    roleBadge.textContent = '🧑‍💼 Casher';
+                    adminSec.classList.add('hidden');
+                    returnBtn.classList.remove('admin-readonly-hero');
+                    heroReturnTitle.textContent = '🔄 هێنانەوەی نێرگەلە';
+                    adminViewBanner.classList.add('hidden');
+                }
+
+                renderAll();
+                checkOverdueTimers(true);
+            }
+
+            function getFlavorCounts(flavorId) {
+                const flv = flavors.find(f => f.id === flavorId);
+                if (!flv) return { total: 0, out: 0, available: 0 };
+                const outCount = orders.filter(o => o.flavorId === flavorId && o.status === 'OUT').length;
+                const available = Math.max(0, flv.total - outCount);
+                return { total: flv.total, out: outCount, available };
+            }
+
+            function createHookahCard(flv) {
+                const counts = getFlavorCounts(flv.id);
+                const isLocked = counts.available <= 0;
+                const isAdmin = currentRole === 'admin';
+
+                const wrap = document.createElement('div');
+                wrap.className = `hookah-card-wrap ${flv.led} ${isAdmin ? 'view-only-card' : ''}`;
+                wrap.id = `card_${flv.id}`;
+                wrap.style.opacity = (!isAdmin && isLocked) ? '0.68' : '1';
+
+                let statusBadgeHtml = '';
+                if (isAdmin) {
+                    statusBadgeHtml = `<span class="badge-status" style="background:rgba(59,130,246,0.16);color:#3b82f6;">👁️ تەنها بینین</span>`;
+                } else {
+                    statusBadgeHtml = `<span class="badge-status ${isLocked ? 'locked' : ''}">${isLocked ? '🔒 قفڵە' : '⚡ ئامادەیە'}</span>`;
+                }
+
+                let availText = '';
+                if (isAdmin) {
+                    availText = `${counts.available} دانە ماوە (لە کۆی ${counts.total})`;
+                } else {
+                    availText = isLocked ? '٠ دانە ماوە — قفڵە 🔒' : `${counts.available} دانە بەردەستە`;
+                }
+
+                wrap.innerHTML = `
+                    <div class="hookah-card-inner">
+                        <div class="card-top-badges">
+                            ${statusBadgeHtml}
+                            <span class="badge-total">کۆ: ${counts.total}</span>
+                        </div>
+                        <div class="hookah-artwork-box">${getLuxuryHookahSvg()}</div>
+                        <div class="flavor-pill">
+                            <span>${flv.icon || '💨'}</span>
+                            <span>${escapeHtml(flv.name)}</span>
+                        </div>
+                        <div class="avail-pill ${isLocked ? 'locked' : ''}">
+                            ${availText}
+                        </div>
+                    </div>
+                `;
+
+                wrap.addEventListener('click', () => handleHookahCardClick(flv.id));
+                return wrap;
+            }
+
+            function renderDiamondGrid() {
+                const topRow = document.getElementById('topRowCards');
+                const centerRow = document.getElementById('centerRowCard');
+                const bottomRow = document.getElementById('bottomRowCards');
+                const multiRow = document.getElementById('multiRowCards');
+
+                topRow.innerHTML = '';
+                centerRow.innerHTML = '';
+                bottomRow.innerHTML = '';
+                multiRow.innerHTML = '';
+
+                if (flavors.length <= 5) {
+                    topRow.classList.remove('hidden');
+                    centerRow.classList.remove('hidden');
+                    bottomRow.classList.remove('hidden');
+                    multiRow.classList.add('hidden');
+
+                    flavors.forEach((flv, idx) => {
+                        const card = createHookahCard(flv);
+                        if (idx < 2) topRow.appendChild(card);
+                        else if (idx === 2) centerRow.appendChild(card);
+                        else bottomRow.appendChild(card);
+                    });
+                } else {
+                    topRow.classList.add('hidden');
+                    centerRow.classList.add('hidden');
+                    bottomRow.classList.add('hidden');
+                    multiRow.classList.remove('hidden');
+
+                    flavors.forEach(flv => {
+                        multiRow.appendChild(createHookahCard(flv));
+                    });
+                }
+            }
+
+            function handleHookahCardClick(flavorId) {
+                if (currentRole === 'admin') {
+                    showToast('👁️ ئەدمین ناتوانێت نێرگەلە بفرۆشێت؛ تەنها چاودێری داتاکان دەکات.');
+                    return;
+                }
+
+                const flv = flavors.find(f => f.id === flavorId);
+                if (!flv) return;
+                const counts = getFlavorCounts(flavorId);
+
+                if (counts.available <= 0) {
+                    const card = document.getElementById(`card_${flavorId}`);
+                    if (card) {
+                        card.classList.remove('shake');
+                        void card.offsetWidth;
+                        card.classList.add('shake');
+                    }
+                    document.getElementById('lockedModalMsg').textContent =
+                        `ناتوانیت نێرگەلەی (${flv.name}) بنێریت چونکە هەمووی لە دەرەوەیە! دەبێت بگەڕێتەوە مارکێت ئینجا دەتوانیت بینێریتەوە.`;
+                    document.getElementById('lockedModal').classList.add('open');
+                    return;
+                }
+
+                activeFlavorId = flavorId;
+                chosenCarrier = null;
+                chosenApartment = null;
+                chosenFloor = null;
+
+                document.getElementById('modalFlavorTitle').textContent = `${flv.icon || '💨'} ناردنی نێرگەلەی ${flv.name}`;
+                document.getElementById('modalLiveDateTime').textContent = `${getTodayStr()} • ${getNowTime12h()}`;
+                document.getElementById('orderNameInput').value = '';
+                document.getElementById('doorInput').value = '';
+                document.getElementById('floorDoorBox').classList.remove('visible');
+
+                ['errOrderName', 'errCarrier', 'errApartment', 'errFloor', 'errDoor'].forEach(id => {
+                    document.getElementById(id).classList.remove('show');
+                });
+
+                renderCarrierChoices();
+                renderApartmentChoices();
+                document.getElementById('orderModal').classList.add('open');
+            }
+
+            function renderCarrierChoices() {
+                const grid = document.getElementById('carrierGrid');
+                grid.innerHTML = '';
+                carriers.forEach(name => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `choice-btn ${chosenCarrier === name ? 'active-carrier' : ''}`;
+                    btn.textContent = chosenCarrier === name ? `✓ ${name}` : name;
+                    btn.addEventListener('click', () => {
+                        chosenCarrier = name;
+                        document.getElementById('errCarrier').classList.remove('show');
+                        renderCarrierChoices();
+                    });
+                    grid.appendChild(btn);
+                });
+            }
+
+            function renderApartmentChoices() {
+                const grid = document.getElementById('apartmentGrid');
+                grid.innerHTML = '';
+                APARTMENTS.forEach(apt => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `apt-btn ${chosenApartment === apt ? 'active-apt' : ''}`;
+                    btn.textContent = apt;
+                    btn.addEventListener('click', () => {
+                        chosenApartment = apt;
+                        document.getElementById('errApartment').classList.remove('show');
+                        renderApartmentChoices();
+                        document.getElementById('floorDoorBox').classList.add('visible');
+                        renderFloorChoices();
+                    });
+                    grid.appendChild(btn);
+                });
+            }
+
+            function renderFloorChoices() {
+                const grid = document.getElementById('floorGrid');
+                grid.innerHTML = '';
+                for (let i = 1; i <= 20; i++) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `floor-btn ${chosenFloor === i ? 'active-floor' : ''}`;
+                    btn.textContent = String(i);
+                    btn.addEventListener('click', () => {
+                        chosenFloor = i;
+                        document.getElementById('errFloor').classList.remove('show');
+                        renderFloorChoices();
+                    });
+                    grid.appendChild(btn);
+                }
+            }
+
+            function handleSendOrderSubmit(e) {
+                e.preventDefault();
+                if (!activeFlavorId || currentRole !== 'casher') return;
+
+                const flv = flavors.find(f => f.id === activeFlavorId);
+                if (!flv || getFlavorCounts(flv.id).available <= 0) return;
+
+                const orderName = document.getElementById('orderNameInput').value.trim();
+                const doorVal = document.getElementById('doorInput').value.trim();
+
+                let valid = true;
+                if (!orderName) {
+                    document.getElementById('errOrderName').classList.add('show');
+                    valid = false;
+                }
+                if (!chosenCarrier) {
+                    document.getElementById('errCarrier').classList.add('show');
+                    valid = false;
+                }
+                if (!chosenApartment) {
+                    document.getElementById('errApartment').classList.add('show');
+                    valid = false;
+                }
+                if (chosenApartment && !chosenFloor) {
+                    document.getElementById('errFloor').classList.add('show');
+                    valid = false;
+                }
+                if (chosenApartment && !doorVal) {
+                    document.getElementById('errDoor').classList.add('show');
+                    valid = false;
+                }
+
+                if (!valid) return;
+
+                const depDate = getTodayStr();
+                const depTime = getNowTime12h();
+
+                orders.unshift({
+                    id: 'ORD_' + Date.now(),
+                    flavorId: flv.id,
+                    flavorName: flv.name,
+                    flavorIcon: flv.icon || '💨',
+                    orderName: orderName,
+                    carrier: chosenCarrier,
+                    apartment: chosenApartment,
+                    floor: chosenFloor,
+                    door: doorVal,
+                    price: PRICE_PER_HOOKAH,
+                    departedAtMs: Date.now(),
+                    departedDate: depDate,
+                    departedTime: depTime,
+                    returnedDate: null,
+                    returnedTime: null,
+                    status: 'OUT'
+                });
+
+                saveOrders();
+                document.getElementById('orderModal').classList.remove('open');
+                showToast(`✅ نێرگەلەی (${flv.name}) بۆ بینای ${chosenApartment} (نهۆمی ${chosenFloor}، دەرگای ${doorVal}) نێردرا!`);
+                renderAll();
+            }
+
+            // Return Modal: Interactive for Casher, View-Only Inspection for Admin
+            function openReturnModal() {
+                renderReturnModalList();
+                document.getElementById('returnModal').classList.add('open');
+            }
+
+            function renderReturnModalList() {
+                const container = document.getElementById('returnListContainer');
+                const titleEl = document.getElementById('returnModalTitle');
+                const subEl = document.getElementById('returnModalSubtitle');
+                const isAdmin = currentRole === 'admin';
+
+                if (isAdmin) {
+                    titleEl.textContent = '👁️ لیستی هێنانەوە و نێرگەلە ڕۆیشتووەکان (تەنها بینین)';
+                    subEl.textContent = 'ئەدمین تەنها دەتوانێت ببینێت کێ بردوویەتی و چی گەڕاوەتەوە (ناتوانێت لای ببات)';
+                } else {
+                    titleEl.textContent = '🔄 هێنانەوەی نێرگەلە بۆ مارکێت';
+                    subEl.textContent = 'کام نێرگەلە گەڕاوەتەوە؟ بە ١ کلیک دیاری بکە';
+                }
+
+                container.innerHTML = '';
+                const nowMs = Date.now();
+                const activeOrders = orders.filter(o => o.status === 'OUT');
+                const returnedOrders = orders.filter(o => o.status === 'RETURNED').slice(0, 15);
+
+                const outHeader = document.createElement('div');
+                outHeader.className = 'return-section-title';
+                outHeader.innerHTML = `<span>⏳ نێرگەلە لە دەرەوەکان (${activeOrders.length})</span>`;
+                container.appendChild(outHeader);
+
+                if (activeOrders.length === 0) {
+                    const emptyOut = document.createElement('div');
+                    emptyOut.style.cssText = 'text-align:center;padding:16px;font-weight:800;color:var(--text-muted);background:var(--bg-sub);border-radius:14px;';
+                    emptyOut.textContent = '✅ هیچ نێرگەلەیەک لە دەرەوە نییە.';
+                    container.appendChild(emptyOut);
+                } else {
+                    activeOrders.forEach(ord => {
+                        const elapsedMs = nowMs - parseOrderDepartedMs(ord);
+                        const isOver12 = elapsedMs >= TWELVE_HOURS_MS;
+
+                        const card = document.createElement('div');
+                        card.className = `return-item-card ${isAdmin ? '' : 'clickable'}`;
+                        if (isOver12) {
+                            card.style.borderColor = '#ef4444';
+                            card.style.background = 'rgba(239, 68, 68, 0.1)';
+                        }
+
+                        const rightSideHtml = isAdmin
+                            ? `<span class="tag tag-user">👁️ تەنها بینین</span>`
+                            : `<span class="return-item-btn">گەڕاندنەوە بۆ مارکێت ✓</span>`;
+
+                        card.innerHTML = `
+                            <div>
+                                <div style="font-size:0.96rem;font-weight:900;">${ord.flavorIcon || '💨'} ${escapeHtml(ord.flavorName)} • ئۆردەر: ${escapeHtml(ord.orderName)}</div>
+                                <div style="font-size:0.8rem;color:var(--text-muted);font-weight:800;margin-top:3px;">
+                                    👤 بردوویەتی: <span style="color:#3b82f6;">${escapeHtml(ord.carrier)}</span> • 🏢 بینای ${escapeHtml(ord.apartment)} • نهۆمی ${escapeHtml(ord.floor)} • دەرگای ${escapeHtml(ord.door)}
+                                </div>
+                                <div style="font-size:0.76rem;color:${isOver12 ? '#ef4444' : '#f59e0b'};font-weight:800;margin-top:2px;">
+                                    🕒 ڕۆیشتن: <span dir="ltr">${escapeHtml(ord.departedDate)} • ${escapeHtml(ord.departedTime)}</span> (${formatElapsedDuration(elapsedMs)})
+                                </div>
+                            </div>
+                            ${rightSideHtml}
+                        `;
+
+                        if (!isAdmin) {
+                            card.addEventListener('click', () => {
+                                ord.status = 'RETURNED';
+                                ord.returnedDate = getTodayStr();
+                                ord.returnedTime = getNowTime12h();
+                                saveOrders();
+                                showToast(`✅ نێرگەلەی (${ord.flavorName}) گەڕایەوە مارکێت!`);
+                                renderReturnModalList();
+                                renderAll();
+                            });
+                        }
+
+                        container.appendChild(card);
+                    });
+                }
+
+                // Show returned history inside the modal so Admin (and Casher) can see what came back and who took it
+                const retHeader = document.createElement('div');
+                retHeader.className = 'return-section-title';
+                retHeader.style.marginTop = '8px';
+                retHeader.innerHTML = `<span>✅ ئەوانەی هێنراونەتەوە مارکێت (${returnedOrders.length})</span>`;
+                container.appendChild(retHeader);
+
+                if (returnedOrders.length === 0) {
+                    const emptyRet = document.createElement('div');
+                    emptyRet.style.cssText = 'text-align:center;padding:12px;font-size:0.82rem;font-weight:700;color:var(--text-muted);';
+                    emptyRet.textContent = 'هێشتا هیچ نێرگەلەیەک نەگەڕاوەتەوە.';
+                    container.appendChild(emptyRet);
+                } else {
+                    returnedOrders.forEach(ord => {
+                        const card = document.createElement('div');
+                        card.className = 'return-item-card';
+                        card.style.opacity = '0.88';
+                        card.innerHTML = `
+                            <div>
+                                <div style="font-size:0.92rem;font-weight:900;">${ord.flavorIcon || '💨'} ${escapeHtml(ord.flavorName)} • ئۆردەر: ${escapeHtml(ord.orderName)}</div>
+                                <div style="font-size:0.78rem;color:var(--text-muted);font-weight:800;margin-top:2px;">
+                                    👤 بردوویەتی: ${escapeHtml(ord.carrier)} • 🏢 بینای ${escapeHtml(ord.apartment)} • نهۆمی ${escapeHtml(ord.floor)} • دەرگای ${escapeHtml(ord.door)}
+                                </div>
+                                <div style="font-size:0.75rem;color:#10b981;font-weight:800;margin-top:2px;" dir="ltr">
+                                    ✓ گەڕانەوە: ${escapeHtml(ord.returnedDate || '')} • ${escapeHtml(ord.returnedTime || '')}
+                                </div>
+                            </div>
+                            <span class="tag tag-in">گەڕاوەتەوە</span>
+                        `;
+                        container.appendChild(card);
+                    });
+                }
+            }
+
+            // 12-Hour (every 2 mins) & 16-Hour (Admin Critical Alert) Watchdog
+            function checkOverdueTimers(forcePopup, isDemoTest = false) {
+                const nowMs = Date.now();
+                const activeOrders = orders.filter(o => o.status === 'OUT');
+
+                let over12hList = activeOrders.filter(o => (nowMs - parseOrderDepartedMs(o)) >= TWELVE_HOURS_MS);
+                let over16hList = activeOrders.filter(o => (nowMs - parseOrderDepartedMs(o)) >= SIXTEEN_HOURS_MS);
+
+                if (isDemoTest) {
+                    const demoItem = {
+                        flavorIcon: '👑',
+                        flavorName: 'ئینگلیزی (تاقیکردنەوە)',
+                        orderName: '999',
+                        carrier: 'Yousf',
+                        apartment: 'A2',
+                        floor: '7',
+                        door: '14',
+                        departedDate: getTodayStr(),
+                        departedTime: '08:00:00 AM',
+                        departedAtMs: nowMs - (16 * 3600 * 1000 + 15 * 60000)
+                    };
+                    over12hList = [demoItem, ...over12hList];
+                    over16hList = [demoItem, ...over16hList];
+                }
+
+                // 1. Admin 16-Hour Persistent Critical Alert Banner
+                const adminBanner = document.getElementById('admin16hAlertBanner');
+                const admin16hListEl = document.getElementById('admin16hList');
+                const admin16hBadge = document.getElementById('admin16hCountBadge');
+
+                if (currentRole === 'admin' && over16hList.length > 0) {
+                    adminBanner.classList.remove('hidden');
+                    admin16hBadge.textContent = `${over16hList.length} نێرگەلە`;
+                    admin16hListEl.innerHTML = '';
+
+                    over16hList.forEach(ord => {
+                        const elapsed = formatElapsedDuration(nowMs - parseOrderDepartedMs(ord));
+                        const div = document.createElement('div');
+                        div.className = 'admin-16h-item';
+                        div.innerHTML = `
+                            <div>🚨 نێرگەلەی <strong>${escapeHtml(ord.flavorName)}</strong> (ئۆردەر: ${escapeHtml(ord.orderName)}) زیاتر لە ١٦ کاتژمێرە نەهاتووەتەوە!</div>
+                            <div>📍 شوێن: <strong>بینای ${escapeHtml(ord.apartment)} • نهۆمی ${escapeHtml(ord.floor)} • دەرگای ${escapeHtml(ord.door)}</strong></div>
+                            <div>👤 کارمەند: ${escapeHtml(ord.carrier)} • ⏱️ ماوەی دەرەوە: ${elapsed}</div>
+                        `;
+                        admin16hListEl.appendChild(div);
+                    });
+                } else {
+                    adminBanner.classList.add('hidden');
+                }
+
+                // 2. 12-Hour Pop-Up Warning Every 2 Minutes (120,000 ms)
+                if (over12hList.length > 0 && currentRole) {
+                    if (forcePopup || (nowMs - last12hPopupTimestamp) >= TWO_MINUTES_MS) {
+                        last12hPopupTimestamp = nowMs;
+                        showOverdueModal(over12hList, over16hList.length > 0);
+                    }
+                }
+            }
+
+            function showOverdueModal(overdueList, has16h) {
+                const modal = document.getElementById('overdueAlertModal');
+                const headline = document.getElementById('overdueModalHeadline');
+                const subtext = document.getElementById('overdueModalSubtext');
+                const listEl = document.getElementById('overdueAlertItemsList');
+
+                if (currentRole === 'admin' && has16h) {
+                    headline.textContent = '🚨 ئاگاداری ئەدمین: نێرگەلە ١٦ کاتژمێر تێپەڕیوە و نەهاتووەتەوە!';
+                    subtext.textContent = 'ئەم نێرگەلانە نەگەڕاونەتەوە مارکێت (شوێنی بینا و نهۆم و دەرگا لە خوارەوەیە):';
+                } else {
+                    headline.textContent = '⚠️ ئاگاداربە نێرگەلە نەهاتووەتەوە، بیهێنەوە!';
+                    subtext.textContent = 'ئەم نێرگەلانە زیاتر لە ١٢ کاتژمێرە لە دەرەوەن و هێشتا نەهێنراونەتەوە:';
+                }
+
+                listEl.innerHTML = '';
+                const nowMs = Date.now();
+                overdueList.forEach(ord => {
+                    const elapsed = formatElapsedDuration(nowMs - parseOrderDepartedMs(ord));
+                    const card = document.createElement('div');
+                    card.className = 'overdue-card-detail';
+                    card.innerHTML = `
+                        <div style="font-size:1rem;font-weight:900;color:#fca5a5;">${ord.flavorIcon || '💨'} ${escapeHtml(ord.flavorName)} — ئۆردەر: ${escapeHtml(ord.orderName)}</div>
+                        <div style="font-size:0.9rem;font-weight:800;">🏢 بینای ${escapeHtml(ord.apartment)} • نهۆمی ${escapeHtml(ord.floor)} • دەرگای ${escapeHtml(ord.door)}</div>
+                        <div style="font-size:0.84rem;font-weight:700;color:#cbd5e1;">👤 بردوویەتی: ${escapeHtml(ord.carrier)} • ⏱️ ماوە: ${elapsed}</div>
+                    `;
+                    listEl.appendChild(card);
+                });
+
+                modal.classList.add('open');
+            }
+
+            // VIP & TOP Customers Engine (3+ orders for same Building + Floor + Door -> VIP in Green)
+            function getCustomerKey(ord) {
+                return `${String(ord.apartment || '').trim().toUpperCase()}|${String(ord.floor || '').trim()}|${String(ord.door || '').trim().toLowerCase()}`;
+            }
+
+            function computeCustomerStats() {
+                const map = new Map();
+                const chronological = [...orders].reverse();
+                chronological.forEach(ord => {
+                    const key = getCustomerKey(ord);
+                    if (!map.has(key)) {
+                        map.set(key, {
+                            key,
+                            apartment: ord.apartment,
+                            floor: ord.floor,
+                            door: ord.door,
+                            latestOrderName: ord.orderName,
+                            count: 0,
+                            totalSpent: 0
+                        });
+                    }
+                    const entry = map.get(key);
+                    entry.count += 1;
+                    entry.totalSpent += (ord.price || PRICE_PER_HOOKAH);
+                    if (ord.orderName) {
+                        entry.latestOrderName = ord.orderName;
+                    }
+                });
+                return map;
+            }
+
+            function renderLedPalette(containerId, activeLedId, onSelect) {
+                const container = document.getElementById(containerId);
+                if (!container) return;
+                container.innerHTML = '';
+                LED_COLORS.forEach(col => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `led-swatch-btn ${activeLedId === col.id ? 'selected' : ''}`;
+                    btn.innerHTML = `
+                        <span class="led-dot" style="background:${col.hex};box-shadow:0 0 8px ${col.hex};"></span>
+                        <span>${col.name}</span>
+                    `;
+                    btn.addEventListener('click', () => onSelect(col.id));
+                    container.appendChild(btn);
+                });
+            }
+
+            function renderAdminManagementPanels() {
+                renderLedPalette('newFlavorLedPalette', selectedNewLed, (ledId) => {
+                    selectedNewLed = ledId;
+                    renderAdminManagementPanels();
+                });
+
+                document.getElementById('totalFlavorsCountBadge').textContent = `${flavors.length} جۆر`;
+                const flvList = document.getElementById('adminFlavorManageList');
+                flvList.innerHTML = '';
+
+                flavors.forEach(flv => {
+                    const ledObj = LED_COLORS.find(c => c.id === flv.led) || LED_COLORS[0];
+                    const row = document.createElement('div');
+                    row.className = 'flavor-edit-row';
+                    row.innerHTML = `
+                        <div style="display:flex;align-items:center;gap:8px;">
+                            <span class="led-dot" style="background:${ledObj.hex};box-shadow:0 0 8px ${ledObj.hex};"></span>
+                            <div>
+                                <div style="font-size:0.9rem;font-weight:900;">${flv.icon || '💨'} ${escapeHtml(flv.name)}</div>
+                                <div style="font-size:0.74rem;color:var(--text-muted);font-weight:800;">کۆ: ${flv.total} دانە • ڕەنگی LED: ${ledObj.name}</div>
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:6px;">
+                            <button type="button" class="mini-action-btn" data-edit-flv="${flv.id}">✏️ دەستکاری</button>
+                            ${flavors.length > 1 ? `<button type="button" class="staff-del-btn" data-del-flv="${flv.id}" title="سڕینەوە">✕</button>` : ''}
+                        </div>
+                    `;
+                    flvList.appendChild(row);
+                });
+
+                flvList.querySelectorAll('[data-edit-flv]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = btn.getAttribute('data-edit-flv');
+                        openEditFlavorModal(id);
+                    });
+                });
+
+                flvList.querySelectorAll('[data-del-flv]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const id = btn.getAttribute('data-del-flv');
+                        const hasOut = orders.some(o => o.flavorId === id && o.status === 'OUT');
+                        if (hasOut) {
+                            showToast('⚠️ ناتوانیت ئەم جۆرە بسڕیتەوە چونکە ئێستا لە دەرەوەیە!');
+                            return;
+                        }
+                        flavors = flavors.filter(f => f.id !== id);
+                        saveFlavors();
+                        showToast('🗑️ جۆری نێرگەلەکە سڕایەوە.');
+                        renderAll();
+                    });
+                });
+
+                document.getElementById('staffCountBadge').textContent = `${carriers.length} کارمەند`;
+                const staffList = document.getElementById('adminStaffList');
+                staffList.innerHTML = '';
+
+                carriers.forEach(name => {
+                    const chip = document.createElement('div');
+                    chip.className = 'staff-chip';
+                    chip.dir = 'ltr';
+                    chip.innerHTML = `
+                        <span>👤 ${escapeHtml(name)}</span>
+                        ${carriers.length > 1 ? `<button type="button" class="staff-del-btn" data-del-staff="${escapeHtml(name)}">✕</button>` : ''}
+                    `;
+                    staffList.appendChild(chip);
+                });
+
+                staffList.querySelectorAll('[data-del-staff]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const target = btn.getAttribute('data-del-staff');
+                        carriers = carriers.filter(c => c !== target);
+                        saveCarriers();
+                        showToast(`🗑️ کارمەند (${target}) لابرا.`);
+                        renderAdminManagementPanels();
+                    });
+                });
+            }
+
+            function openEditFlavorModal(flavorId) {
+                const flv = flavors.find(f => f.id === flavorId);
+                if (!flv) return;
+                editingFlavorId = flavorId;
+                selectedEditLed = flv.led || 'led-blue';
+
+                document.getElementById('editFlavorNameInput').value = flv.name;
+                document.getElementById('editFlavorQtyInput').value = flv.total;
+                renderEditFlavorPalette();
+                document.getElementById('editFlavorModal').classList.add('open');
+            }
+
+            function renderEditFlavorPalette() {
+                renderLedPalette('editFlavorLedPalette', selectedEditLed, (ledId) => {
+                    selectedEditLed = ledId;
+                    renderEditFlavorPalette();
+                });
+            }
+
+            function renderAdminDashboard() {
+                if (currentRole !== 'admin') return;
+
+                renderAdminManagementPanels();
+
+                const todayStr = getTodayStr();
+                const nowMs = Date.now();
+                const totalHookahs = flavors.reduce((sum, f) => sum + (Number(f.total) || 0), 0);
+                const outCount = orders.filter(o => o.status === 'OUT').length;
+                const returnedCount = orders.filter(o => o.status === 'RETURNED').length;
+                const availCount = Math.max(0, totalHookahs - outCount);
+                const totalSold = orders.length;
+                const totalRevenue = totalSold * PRICE_PER_HOOKAH;
+
+                const todayOrders = orders.filter(o => o.departedDate === todayStr);
+                const todayRevenue = todayOrders.length * PRICE_PER_HOOKAH;
+
+                document.getElementById('statAvailable').textContent = `${availCount} / ${totalHookahs}`;
+                document.getElementById('statOutSub').textContent = `${outCount} نێرگەلە لە دەرەوەیە`;
+                document.getElementById('statSoldCount').textContent = `${totalSold} دانە`;
+                document.getElementById('statReturnedSub').textContent = `گەڕاوەتەوە: ${returnedCount} دانە`;
+                document.getElementById('statTotalRevenue').textContent = formatIQD(totalRevenue);
+                document.getElementById('todayRevenueDateLabel').textContent = todayStr;
+                document.getElementById('statTodayRevenue').textContent = formatIQD(todayRevenue);
+                document.getElementById('statTodayCountSub').textContent = `${todayOrders.length} نێرگەلەی ئەمڕۆ`;
+
+                document.getElementById('supplyCharcoal').textContent = `${totalSold * CHARCOAL_PER_HOOKAH} دانە`;
+                document.getElementById('supplyGrommets').textContent = `${totalSold * GROMMETS_PER_HOOKAH} دانە`;
+                document.getElementById('supplyHoses').textContent = `${totalSold * HOSE_PER_HOOKAH} دانە`;
+
+                const customerMap = computeCustomerStats();
+
+                document.getElementById('totalRecordsBadge').textContent = `کۆی تۆمار: ${totalSold}`;
+                const tbody = document.getElementById('ordersTableBody');
+                tbody.innerHTML = '';
+
+                if (orders.length === 0) {
+                    tbody.innerHTML = `<tr><td colspan="9" style="text-align:center;padding:22px;color:var(--text-muted);font-weight:800;">هێشتا هیچ نێرگەلەیەک نەفرۆشراوە</td></tr>`;
+                } else {
+                    orders.forEach((ord, idx) => {
+                        const tr = document.createElement('tr');
+                        const locText = `بینای ${ord.apartment} • نهۆمی ${ord.floor} • دەرگای ${ord.door}`;
+                        const orderPrice = ord.price || PRICE_PER_HOOKAH;
+                        const elapsedMs = nowMs - parseOrderDepartedMs(ord);
+
+                        const custInfo = customerMap.get(getCustomerKey(ord));
+                        const isVip = custInfo && custInfo.count >= 3;
+
+                        const orderNameHtml = isVip
+                            ? `<span class="vip-green-name">${escapeHtml(ord.orderName)}</span> <span class="vip-green-badge">👑 VIP (${custInfo.count})</span>`
+                            : `<span style="font-weight:800;">${escapeHtml(ord.orderName)}</span>`;
+
+                        let statusBadge = '';
+                        if (ord.status === 'OUT') {
+                            if (elapsedMs >= SIXTEEN_HOURS_MS) {
+                                statusBadge = `<span class="tag tag-warn">🚨 +١٦ کاتژمێر لە دەرەوە</span>`;
+                            } else if (elapsedMs >= TWELVE_HOURS_MS) {
+                                statusBadge = `<span class="tag tag-warn">⚠️ +١٢ کاتژمێر لە دەرەوە</span>`;
+                            } else {
+                                statusBadge = `<span class="tag tag-out">لە دەرەوەیە (${formatElapsedDuration(elapsedMs)})</span>`;
+                            }
+                        } else {
+                            statusBadge = `<span class="tag tag-in">گەڕاوەتەوە</span>`;
+                        }
+
+                        tr.innerHTML = `
+                            <td style="font-weight:900;">${orders.length - idx}</td>
+                            <td style="font-weight:900;">${ord.flavorIcon || '💨'} ${escapeHtml(ord.flavorName)}</td>
+                            <td>${orderNameHtml}</td>
+                            <td><span class="tag tag-user" dir="ltr">👤 ${escapeHtml(ord.carrier)}</span></td>
+                            <td><span class="tag ${isVip ? 'tag-in' : 'tag-loc'}">🏢 ${escapeHtml(locText)}</span></td>
+                            <td><span class="tag tag-price">${formatIQD(orderPrice)}</span></td>
+                            <td dir="ltr" style="font-weight:800;color:#f59e0b;">${escapeHtml(ord.departedDate)} • ${escapeHtml(ord.departedTime)}</td>
+                            <td dir="ltr" style="font-weight:800;color:#10b981;">${ord.returnedTime ? `${escapeHtml(ord.returnedDate)} • ${escapeHtml(ord.returnedTime)}` : 'لە دەرەوەیە'}</td>
+                            <td>${statusBadge}</td>
+                        `;
+                        tbody.appendChild(tr);
+                    });
+                }
+
+                // Render TOP Customers & VIP Leaderboard
+                const topBody = document.getElementById('topCustomersTableBody');
+                topBody.innerHTML = '';
+                const rankedCustomers = Array.from(customerMap.values()).sort((a, b) => b.count - a.count);
+                const vipTotal = rankedCustomers.filter(c => c.count >= 3).length;
+                document.getElementById('vipCountBadge').textContent = `VIP: ${vipTotal} موشتەری`;
+
+                if (rankedCustomers.length === 0) {
+                    topBody.innerHTML = `<tr><td colspan="8" style="text-align:center;padding:20px;color:var(--text-muted);font-weight:800;">هێشتا هیچ موشتەرییەک تۆمار نەکراوە</td></tr>`;
+                } else {
+                    rankedCustomers.forEach((cust, rankIdx) => {
+                        const isVip = cust.count >= 3;
+                        const tr = document.createElement('tr');
+                        if (isVip) {
+                            tr.style.background = 'rgba(16, 185, 129, 0.08)';
+                        }
+                        const medal = rankIdx === 0 ? '🥇 #1' : rankIdx === 1 ? '🥈 #2' : rankIdx === 2 ? '🥉 #3' : `#${rankIdx + 1}`;
+                        tr.innerHTML = `
+                            <td style="font-weight:900;">${medal}</td>
+                            <td class="${isVip ? 'vip-green-name' : ''}" style="font-weight:800;">${escapeHtml(cust.latestOrderName)}</td>
+                            <td><span class="tag ${isVip ? 'tag-in' : 'tag-loc'}">🏢 بینای ${escapeHtml(cust.apartment)}</span></td>
+                            <td style="font-weight:900;">نهۆمی ${escapeHtml(cust.floor)}</td>
+                            <td style="font-weight:900;">دەرگای ${escapeHtml(cust.door)}</td>
+                            <td style="font-weight:900;color:#3b82f6;">${cust.count} ئۆردەر</td>
+                            <td>${isVip ? `<span class="vip-green-badge">👑 VIP (موشتەری هەمیشەیی)</span>` : `<span class="tag tag-out">ئاسایی (${cust.count}/3)</span>`}</td>
+                            <td style="font-weight:900;color:#10b981;">${formatIQD(cust.totalSpent)}</td>
+                        `;
+                        topBody.appendChild(tr);
+                    });
+                }
+            }
+
+            function renderAll() {
+                const outCount = orders.filter(o => o.status === 'OUT').length;
+                document.getElementById('lockedTodayDate').textContent = getTodayStr();
+                document.getElementById('heroOutCountBadge').textContent = `${outCount} لە دەرەوەن`;
+                renderDiamondGrid();
+                renderAdminDashboard();
+            }
+
+            // Initialize App
+            buildAnimatedBanner('loginBannerText');
+            buildAnimatedBanner('erestBannerText');
+            initTheme();
+            loadFlavorsAndCarriers();
+            loadOrders();
+            initLoginSystem();
+
+            // Admin Add New / Duplicate Flavor Form
+            document.getElementById('addFlavorForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (currentRole !== 'admin') return;
+
+                const nameInput = document.getElementById('newFlavorNameInput');
+                const qtyInput = document.getElementById('newFlavorQtyInput');
+                const rawName = nameInput.value.trim();
+                const addQty = Math.max(1, parseInt(qtyInput.value, 10) || 1);
+
+                if (!rawName) {
+                    showToast('⚠️ تکایە ناوی تامی نێرگەلەکە بنووسە!');
+                    return;
+                }
+
+                const existing = flavors.find(f => f.name.trim().toLowerCase() === rawName.toLowerCase());
+                if (existing) {
+                    existing.total += addQty;
+                    existing.led = selectedNewLed;
+                    saveFlavors();
+                    nameInput.value = '';
+                    qtyInput.value = '1';
+                    showToast(`✅ تامی (${existing.name}) دووبارەیە؛ ژمارەکەی زیاد کرا بۆ ${existing.total} دانە!`);
+                    renderAll();
+                    return;
+                }
+
+                const icons = ['💨', '🍇', '🍉', '🍑', '🍓', '🍍', '🥭', '🍒'];
+                const randomIcon = icons[flavors.length % icons.length];
+                flavors.push({
+                    id: 'FLV_' + Date.now(),
+                    name: rawName,
+                    total: addQty,
+                    led: selectedNewLed,
+                    pos: 'multi',
+                    icon: randomIcon
+                });
+                saveFlavors();
+                nameInput.value = '';
+                qtyInput.value = '1';
+                showToast(`✅ تامی نوێ (${rawName}) بە ڕەنگی LEDـی دیاریکراو زیاد کرا!`);
+                renderAll();
+            });
+
+            // Admin Edit Flavor Form
+            document.getElementById('editFlavorForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (currentRole !== 'admin' || !editingFlavorId) return;
+
+                const flv = flavors.find(f => f.id === editingFlavorId);
+                if (!flv) return;
+
+                const newName = document.getElementById('editFlavorNameInput').value.trim();
+                const newQty = Math.max(1, parseInt(document.getElementById('editFlavorQtyInput').value, 10) || 1);
+
+                if (!newName) return;
+                flv.name = newName;
+                flv.total = newQty;
+                flv.led = selectedEditLed;
+
+                saveFlavors();
+                document.getElementById('editFlavorModal').classList.remove('open');
+                showToast(`✅ گۆڕانکارییەکانی (${newName}) پاشەکەوت کران!`);
+                renderAll();
+            });
+
+            document.getElementById('closeEditFlavorModalBtn').addEventListener('click', () => {
+                document.getElementById('editFlavorModal').classList.remove('open');
+            });
+            document.getElementById('cancelEditFlavorModalBtn').addEventListener('click', () => {
+                document.getElementById('editFlavorModal').classList.remove('open');
+            });
+
+            // Admin Add Staff Form
+            document.getElementById('addStaffForm').addEventListener('submit', (e) => {
+                e.preventDefault();
+                if (currentRole !== 'admin') return;
+
+                const input = document.getElementById('newStaffNameInput');
+                const staffName = input.value.trim();
+                if (!staffName) return;
+
+                if (carriers.some(c => c.toLowerCase() === staffName.toLowerCase())) {
+                    showToast('⚠️ ئەم کارمەندە پێشتر تۆمار کراوە!');
+                    return;
+                }
+
+                carriers.push(staffName);
+                saveCarriers();
+                input.value = '';
+                showToast(`✅ کارمەندی نوێ (${staffName}) زیاد کرا بۆ لیستی گەیاندن!`);
+                renderAdminManagementPanels();
+            });
+
+            // Admin Test Overdue Alert Button
+            document.getElementById('testOverdueAlertBtn').addEventListener('click', () => {
+                if (currentRole === 'admin') {
+                    checkOverdueTimers(true, true);
+                }
+            });
+
+            // Modal Event Listeners
+            document.getElementById('sendOrderForm').addEventListener('submit', handleSendOrderSubmit);
+            document.getElementById('closeOrderModalBtn').addEventListener('click', () => document.getElementById('orderModal').classList.remove('open'));
+            document.getElementById('cancelOrderModalBtn').addEventListener('click', () => document.getElementById('orderModal').classList.remove('open'));
+            document.getElementById('openReturnModalBtn').addEventListener('click', openReturnModal);
+            document.getElementById('closeReturnModalBtn').addEventListener('click', () => document.getElementById('returnModal').classList.remove('open'));
+            document.getElementById('closeLockedModalBtn').addEventListener('click', () => document.getElementById('lockedModal').classList.remove('open'));
+            document.getElementById('dismissOverdueModalBtn').addEventListener('click', () => {
+                document.getElementById('overdueAlertModal').classList.remove('open');
+            });
+
+            document.getElementById('orderNameInput').addEventListener('input', () => document.getElementById('errOrderName').classList.remove('show'));
+            document.getElementById('doorInput').addEventListener('input', () => document.getElementById('errDoor').classList.remove('show'));
+
+            // Background Watchdog: Checks every 15 seconds for 12h (2-min recurring alert) & 16h Admin alert
+            setInterval(() => {
+                if (currentRole) {
+                    checkOverdueTimers(false);
+                    if (currentRole === 'admin') {
+                        renderAdminDashboard();
+                    }
+                }
+            }, 15000);
+        })();
+    </script>
+</body>
+</html>
