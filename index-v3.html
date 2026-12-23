@@ -58,8 +58,8 @@
         }
 
         @keyframes spinLed {
-            0% { transform: rotate(0deg); }
-            100% { transform: rotate(360deg); }
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
         }
 
         @keyframes pulseAlert {
@@ -80,18 +80,19 @@
         .led-banner-wrap::before {
             content: "";
             position: absolute;
-            top: -150%;
-            left: -150%;
-            width: 400%;
-            height: 400%;
+            top: 50%;
+            left: 50%;
+            width: 1400px;
+            height: 1400px;
             background: conic-gradient(
                 transparent 0deg,
-                transparent 235deg,
-                #ffffff 295deg,
-                #ffffff 335deg,
+                transparent 200deg,
+                rgba(255, 255, 255, 0.35) 250deg,
+                #ffffff 305deg,
+                rgba(255, 255, 255, 0.45) 340deg,
                 transparent 360deg
             );
-            animation: spinLed 3.5s linear infinite;
+            animation: spinLed 4s linear infinite;
             z-index: 0;
         }
 
@@ -106,8 +107,8 @@
         }
 
         @keyframes letterFade5s {
-            0%, 100% { opacity: 1; transform: none; }
-            50% { opacity: 0.05; transform: none; }
+            0%, 100% { opacity: 1; transform: translateY(0px); filter: brightness(1.1); }
+            50% { opacity: 0.25; transform: translateY(-4px); filter: brightness(0.85); }
         }
 
         .erest-title {
@@ -126,8 +127,7 @@
 
         .erest-char {
             display: inline-block;
-            transform: none !important;
-            animation: letterFade5s 5s ease-in-out infinite;
+            animation: letterFade5s 3.2s ease-in-out infinite;
         }
 
         /* Login Screen */
@@ -357,11 +357,11 @@
         .hookah-card-wrap::before {
             content: "";
             position: absolute;
-            top: -150%;
-            left: -150%;
-            width: 400%;
-            height: 400%;
-            animation: spinLed 4s linear infinite;
+            top: 50%;
+            left: 50%;
+            width: 1200px;
+            height: 1200px;
+            animation: spinLed 4.2s linear infinite;
             z-index: 0;
         }
 
@@ -1106,70 +1106,286 @@
         }
         .shake { animation: shake 0.28s ease; }
 
-        /* Animated Burning Charcoal with Flickering Fire */
-        .charcoal-hero-badge {
+        /* WhatsApp-style Admin -> Casher Notification Banner (stays 2 mins) */
+        .wa-notif-banner {
+            position: fixed;
+            top: 14px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: min(94vw, 480px);
+            background: linear-gradient(135deg, #064e3b, #065f46);
+            color: #ffffff;
+            border: 2px solid #34d399;
+            border-radius: 20px;
+            padding: 14px 16px;
+            z-index: 2000;
+            box-shadow: 0 18px 45px rgba(0, 0, 0, 0.72);
+            display: none;
+            flex-direction: column;
+            gap: 8px;
+            animation: pulseAlert 2.2s infinite;
+        }
+        .wa-notif-banner.open {
+            display: flex;
+        }
+        .wa-notif-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.86rem;
+            font-weight: 900;
+            color: #6ee7b7;
+        }
+        .wa-notif-body {
+            font-size: 1.02rem;
+            font-weight: 900;
+            line-height: 1.55;
+            color: #ffffff;
+            background: rgba(0, 0, 0, 0.26);
+            padding: 10px 12px;
+            border-radius: 12px;
+        }
+
+        /* Admin Live Order Notification Box (stays until dismissed + 1h reminder for 5m) */
+        .admin-order-notif-box {
+            background: linear-gradient(135deg, #1e3a8a, #1d4ed8);
+            color: #ffffff;
+            border: 2px solid #93c5fd;
+            border-radius: 20px;
+            padding: 14px 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            box-shadow: 0 12px 30px rgba(37, 99, 235, 0.35);
+        }
+        .hookah-card-wrap.led-custom::before {
+            background: conic-gradient(transparent 0deg, transparent 220deg, var(--custom-led, #ef4444) 300deg, #ffffff 340deg, transparent 360deg);
+        }
+        .hookah-card-wrap.led-custom {
+            box-shadow: 0 0 22px var(--custom-led, rgba(239, 68, 68, 0.4));
+        }
+        .sarok-panel {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.14), rgba(239, 68, 68, 0.10));
+            border: 2px solid #f59e0b;
+            border-radius: 22px;
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            box-shadow: var(--shadow-card);
+        }
+        .sarok-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        @media (min-width: 640px) {
+            .sarok-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        .reorder-controls {
             display: flex;
             align-items: center;
             justify-content: center;
-            gap: 10px;
-            padding: 8px 16px;
-            border-radius: 16px;
-            background: linear-gradient(135deg, rgba(239, 68, 68, 0.14), rgba(249, 115, 22, 0.12));
-            border: 1px solid rgba(239, 68, 68, 0.42);
-            color: #ef4444;
-            font-size: 0.9rem;
-            font-weight: 900;
-            box-shadow: 0 4px 16px rgba(239, 68, 68, 0.18);
+            gap: 8px;
+            width: 100%;
+            margin-top: 6px;
+            padding-top: 6px;
+            border-top: 1px dashed var(--border-color);
         }
-
-        .burning-charcoal-wrap {
+        /* Top Hamburger Menu Drawer (☰) */
+        .menu-toggle-btn {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            flex-shrink: 0;
+            gap: 6px;
+            padding: 9px 14px;
+            border-radius: 13px;
+            border: 2px solid #3b82f6;
+            background: rgba(59, 130, 246, 0.16);
+            color: #60a5fa;
+            font-size: 0.96rem;
+            font-weight: 900;
+            cursor: pointer;
         }
-
-        .flame-outer {
-            transform-origin: 24px 30px;
-            animation: flickerOuter 0.9s ease-in-out infinite alternate;
+        .menu-drawer-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.72);
+            display: none;
+            justify-content: flex-start;
+            z-index: 2100;
         }
-
-        .flame-inner {
-            transform-origin: 24px 30px;
-            animation: flickerInner 0.55s ease-in-out infinite alternate;
+        .menu-drawer-backdrop.open {
+            display: flex;
         }
-
-        .ember-glow {
-            animation: pulseEmber 1.1s ease-in-out infinite alternate;
+        .menu-drawer-panel {
+            width: min(84vw, 330px);
+            height: 100%;
+            background: var(--bg-card);
+            border-left: 1px solid var(--border-color);
+            padding: 18px 14px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            overflow-y: auto;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.75);
         }
-
-        .charcoal-spark-1 {
-            animation: floatSpark 1.4s ease-out infinite;
+        .menu-nav-btn {
+            width: 100%;
+            text-align: right;
+            padding: 12px 14px;
+            border-radius: 14px;
+            border: 1px solid var(--border-color);
+            background: var(--bg-sub);
+            color: var(--text-main);
+            font-size: 0.92rem;
+            font-weight: 900;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.14s ease;
         }
-
-        .charcoal-spark-2 {
-            animation: floatSpark 1.8s ease-out 0.6s infinite;
+        .menu-nav-btn.active {
+            border-color: #3b82f6;
+            background: rgba(59, 130, 246, 0.2);
+            color: #60a5fa;
         }
-
-        @keyframes flickerOuter {
-            0% { transform: scaleY(0.92) scaleX(1.03) rotate(-2deg); opacity: 0.92; }
-            50% { transform: scaleY(1.08) scaleX(0.95) rotate(2deg); opacity: 1; }
-            100% { transform: scaleY(0.96) scaleX(1.04) rotate(-1deg); opacity: 0.95; }
+        body.sarok-fullscreen {
+            padding: 4px !important;
         }
-
-        @keyframes flickerInner {
-            0% { transform: scaleY(0.9) scaleX(1.05); opacity: 0.9; }
-            100% { transform: scaleY(1.12) scaleX(0.92); opacity: 1; }
+        body.sarok-fullscreen .container {
+            max-width: 100% !important;
+            width: 100% !important;
         }
-
-        @keyframes pulseEmber {
-            0% { opacity: 0.65; }
-            100% { opacity: 1; }
+        .sarok-edit-hint-bar {
+            background: rgba(245, 158, 11, 0.16);
+            border: 1px dashed #f59e0b;
+            color: #fbbf24;
+            border-radius: 14px;
+            padding: 8px 12px;
+            font-size: 0.82rem;
+            font-weight: 900;
+            text-align: center;
         }
-
-        @keyframes floatSpark {
-            0% { transform: translateY(0) scale(1); opacity: 1; }
-            100% { transform: translateY(-14px) translateX(3px) scale(0.3); opacity: 0; }
+        .touch-selected-card {
+            outline: 3px solid #f59e0b;
+            transform: scale(1.03);
+        }
+        /* Print Area & Casher Print Blocker */
+        #printReportSheet {
+            display: none;
+        }
+        .print-preview-frame {
+            background: #ffffff;
+            color: #0f172a;
+            border: 2px solid #cbd5e1;
+            border-radius: 14px;
+            padding: 16px;
+            max-height: 46vh;
+            overflow-y: auto;
+            direction: rtl;
+        }
+        .print-preview-frame.thermal-80 {
+            max-width: 330px;
+            margin: 0 auto;
+            font-size: 13px;
+            line-height: 1.5;
+            font-weight: 800;
+        }
+        .print-preview-frame.thermal-80 table {
+            font-size: 12px;
+        }
+        .print-preview-frame.thermal-80 th,
+        .print-preview-frame.thermal-80 td {
+            padding: 6px 4px;
+            font-size: 12px;
+        }
+        .print-preview-frame table {
+            min-width: 0 !important;
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 11px;
+            color: #0f172a;
+        }
+        .print-preview-frame th, .print-preview-frame td {
+            border: 1px solid #cbd5e1;
+            padding: 5px 6px;
+            text-align: right;
+            background: #ffffff;
+            color: #0f172a;
+        }
+        .print-preview-frame th {
+            background: #f1f5f9;
+            font-weight: 900;
+        }
+        @media print {
+            body.role-casher * {
+                display: none !important;
+                visibility: hidden !important;
+            }
+            body.role-admin > *:not(#printReportSheet) {
+                display: none !important;
+            }
+            body.role-admin {
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 0 !important;
+                margin: 0 !important;
+            }
+            body.role-admin #printReportSheet {
+                display: block !important;
+                width: 100% !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+                padding: 10px !important;
+            }
+            body.role-admin #printReportSheet.thermal-80 {
+                max-width: 80mm !important;
+                margin: 0 auto !important;
+                font-size: 13px !important;
+                line-height: 1.45 !important;
+                font-weight: 800 !important;
+                padding: 4px !important;
+            }
+            body.role-admin #printReportSheet.thermal-80 table {
+                font-size: 12px !important;
+            }
+            body.role-admin #printReportSheet.thermal-80 th,
+            body.role-admin #printReportSheet.thermal-80 td {
+                font-size: 12px !important;
+                padding: 5px 4px !important;
+            }
+            body.role-admin #printReportSheet table {
+                min-width: 0 !important;
+                width: 100% !important;
+                border-collapse: collapse !important;
+                font-size: 11px !important;
+            }
+            body.role-admin #printReportSheet th,
+            body.role-admin #printReportSheet td {
+                border: 1px solid #334155 !important;
+                padding: 4px 5px !important;
+                color: #000000 !important;
+                background: #ffffff !important;
+            }
+            body.role-admin #printReportSheet th {
+                background: #e2e8f0 !important;
+            }
+        }
+        .admin-order-notif-item {
+            background: rgba(0, 0, 0, 0.28);
+            border: 1px solid rgba(255, 255, 255, 0.24);
+            border-radius: 14px;
+            padding: 10px 12px;
+            font-size: 0.88rem;
+            font-weight: 800;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
         }
     </style>
 </head>
@@ -1191,11 +1407,11 @@
             <div class="role-selector">
                 <button type="button" id="selectCasherBtn" class="role-btn active">
                     <span style="font-size:1.6rem;">🧑‍💼</span>
-                    <span>Casher (کاشێر)</span>
+                    <span id="loginCasherRoleLabel">Casher (کاشێر)</span>
                 </button>
                 <button type="button" id="selectAdminBtn" class="role-btn">
                     <span style="font-size:1.6rem;">🛡️</span>
-                    <span>Admin (paiwast)</span>
+                    <span id="loginAdminRoleLabel">Admin (paiwast)</span>
                 </button>
             </div>
 
@@ -1222,6 +1438,10 @@
         <!-- 2. Top Controls Bar -->
         <div class="controls-bar">
             <div class="controls-row-top">
+                <button type="button" id="openAdminMenuBtn" class="menu-toggle-btn hidden" title="مینۆی بەشەکان">
+                    <span style="font-size:1.15rem;line-height:1;">☰</span>
+                    <span>مینۆ</span>
+                </button>
                 <button type="button" id="themeToggleBtn" class="pill-btn">
                     <span id="themeIcon">☀️</span>
                     <span id="themeLabel">دۆخی ڕووناک</span>
@@ -1237,6 +1457,8 @@
                     <span id="cloudSyncText">سێرڤەر چالاکە</span>
                 </button>
 
+                <button type="button" id="fullscreenToggleBtn" class="pill-btn hidden" title="شاشەی تەواو">⛶ شاشەی تەواو</button>
+                <button type="button" id="touchReorderToggleBtn" class="pill-btn hidden" style="border-color:#f59e0b;color:#f59e0b;" title="گۆڕینی شوێنی نێرگەلەکان بە دەست">✋ گۆڕینی شوێن</button>
                 <button type="button" id="switchAccountBtn" class="pill-btn role-badge-btn" title="گۆڕینی هەژمار">
                     <span id="activeRoleBadge">Casher</span>
                     <span>🔄 گۆڕینی هەژمار</span>
@@ -1248,47 +1470,22 @@
                 <span id="heroReturnBtnTitle">🔄 هێنانەوەی نێرگەلە</span>
                 <span id="heroOutCountBadge" class="out-count-badge">٠ لە دەرەوەن</span>
             </button>
-            <div class="charcoal-hero-badge">
-                <span class="burning-charcoal-wrap" aria-hidden="true">
-        <svg viewBox="0 0 48 48" width="40" height="40" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-                <linearGradient id="fireGradOuter" x1="24" y1="4" x2="24" y2="30" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#fde047"/>
-                    <stop offset="45%" stop-color="#f97316"/>
-                    <stop offset="100%" stop-color="#dc2626"/>
-                </linearGradient>
-                <linearGradient id="fireGradInner" x1="24" y1="10" x2="24" y2="29" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#fef9c3"/>
-                    <stop offset="100%" stop-color="#facc15"/>
-                </linearGradient>
-                <radialGradient id="coalEmber" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stop-color="#f97316"/>
-                    <stop offset="100%" stop-color="#1e293b"/>
-                </radialGradient>
-            </defs>
-            <!-- Sparks -->
-            <circle class="charcoal-spark-1" cx="17" cy="14" r="1.4" fill="#fde047"/>
-            <circle class="charcoal-spark-2" cx="31" cy="12" r="1.2" fill="#fb923c"/>
-            <!-- Outer Flickering Flame -->
-            <path class="flame-outer" d="M24 3 C29 10, 35 14, 34 22 C33 27, 29 30, 24 30 C19 30, 15 27, 14 22 C13 14, 19 10, 24 3 Z" fill="url(#fireGradOuter)"/>
-            <!-- Inner Flickering Flame -->
-            <path class="flame-inner" d="M24 11 C27 16, 30 18, 29 24 C28 27, 26 29, 24 29 C22 29, 20 27, 19 24 C18 18, 21 16, 24 11 Z" fill="url(#fireGradInner)"/>
-            <!-- Charcoal Cubes -->
-            <rect x="7" y="29" width="16" height="12" rx="3" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
-            <rect x="24" y="28" width="17" height="13" rx="3" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
-            <rect x="14" y="25" width="20" height="13" rx="3" fill="#0f172a" stroke="#ef4444" stroke-width="1.2"/>
-            <!-- Glowing Ember Cracks on Charcoal -->
-            <path class="ember-glow" d="M17 31 L22 33 L26 29 L31 32" stroke="#f97316" stroke-width="1.8" stroke-linecap="round"/>
-            <path class="ember-glow" d="M19 35 L28 35" stroke="#fde047" stroke-width="1.4" stroke-linecap="round"/>
-        </svg>
-    </span>
-                <span>کۆی ڕەژوو (خەڵوز)ی ڕۆیشتوو:</span>
-                <span id="heroTotalCharcoalBadge" style="background:#ef4444;color:#ffffff;padding:3px 12px;border-radius:999px;font-size:0.95rem;">0 دانە</span>
-            </div>
 
+            <div id="sarokDoubleTapHint" class="sarok-edit-hint-bar hidden">
+                👑 دۆخی سەرۆک (9060): <strong>٢ جار دەست بنێ بە هەر نووسینێکدا</strong> (double-tap) تا ڕاستەوخۆ بیگۆڕیت!
+            </div>
             <div id="adminViewOnlyBanner" class="admin-view-only-pill hidden">
                 <span>🛡️ دۆخی دەسەڵاتی تەواوی ئەدمین — دەتوانیت نێرگەلە بنێریت، بیهێنیتەوە، وێنە و ڕەنگی LED و داتاکان بگۆڕیت</span>
             </div>
+        </div>
+
+        <!-- 2.5 ADMIN LIVE ORDER NOTIFICATION & 1-HOUR REMINDER BANNER -->
+        <div id="adminOrderNotifBox" class="admin-order-notif-box hidden">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                <div id="adminOrderNotifTitle" style="font-size:1.05rem;font-weight:900;">🔔 ئاگاداری ئۆردەری نوێی نێرگەلە</div>
+                <button type="button" id="dismissAdminOrderNotifBtn" class="mini-action-btn" style="background:rgba(0,0,0,0.35);color:#fff;border-color:rgba(255,255,255,0.4);">✓ بینیم (داخستن)</button>
+            </div>
+            <div id="adminOrderNotifList" style="display:flex;flex-direction:column;gap:8px;"></div>
         </div>
 
         <!-- 3. CRITICAL 16-HOUR ADMIN ALERT BANNER -->
@@ -1317,7 +1514,8 @@
                 </div>
                 <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
                     <span class="tag tag-price" style="font-size:0.84rem;padding:6px 12px;">نرخی هەر نێرگەلەیەک: 12,000 دینار</span>
-                    <button type="button" id="testOverdueAlertBtn" class="mini-action-btn" style="border-color:#ef4444;color:#ef4444;">🔔 تاقیکردنەوەی ئاگادارکردنەوە (١٢/١٦ کاتژمێر)</button>
+                    <button type="button" id="openPrintCenterBtn" class="mini-action-btn" style="border-color:#10b981;background:rgba(16,185,129,0.16);color:#10b981;">🖨️ پرینت و تێست (A4 / بچووک)</button>
+                    <button type="button" id="testOverdueAlertBtn" class="mini-action-btn" style="border-color:#ef4444;color:#ef4444;">🔔 تاقیکردنەوەی ئاگادارکردنەوە (٣/١٦ کاتژمێر)</button>
                     <button type="button" id="openResetAllModalBtn" class="mini-action-btn" style="border-color:#ef4444;background:rgba(239,68,68,0.14);color:#ef4444;">🔄 سفرکردنەوەی هەموو داتاکان (نوێکردنەوە)</button>
                 </div>
             </div>
@@ -1325,7 +1523,7 @@
             <!-- Admin Management: Add/Edit Hookahs (with ALL LED Colors + Custom Images) & Casher Password + Manage Delivery Staff -->
             <div class="admin-mgmt-grid">
                 <!-- Card A: Add / Edit Hookah Flavors, Images & Full LED Color Palette -->
-                <div class="mgmt-card">
+                <div class="mgmt-card" data-admin-section="hookahs">
                     <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
                         <div style="font-size:1rem;font-weight:900;">💨 زیادکردن و دەستکاریکردنی نێرگەلە + وێنە + ڕەنگی LED</div>
                         <span class="tag tag-loc" id="totalFlavorsCountBadge">٥ جۆر</span>
@@ -1362,6 +1560,10 @@
                         <div>
                             <label class="field-label">هەموو ڕەنگەکانی LED (ڕەنگی چوارچێوەکە دیاری بکە):</label>
                             <div id="newFlavorLedPalette" class="led-palette-grid"></div>
+                            <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+                                <label style="font-size:0.8rem;font-weight:900;">🎨 یان هەر ڕەنگێک خۆت دەتەوێت:</label>
+                                <input type="color" id="newFlavorCustomColorPicker" value="#a855f7" style="width:44px;height:34px;border:none;border-radius:8px;cursor:pointer;background:transparent;">
+                            </div>
                         </div>
 
                         <button type="submit" class="btn-submit" style="background:#3b82f6;color:#ffffff;">➕ زیادکردنی نێرگەلە</button>
@@ -1374,7 +1576,7 @@
                 </div>
 
                 <!-- Card B: Casher Password Control + Manage Delivery Staff -->
-                <div class="mgmt-card">
+                <div class="mgmt-card" data-admin-section="staff">
                     <!-- Casher Password Management (Exclusive to Admin) -->
                     <div style="background:var(--bg-sub);border:1px solid var(--border-color);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;">
                         <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
@@ -1391,24 +1593,6 @@
                         <form id="changeCasherPwdForm" style="display:flex;gap:8px;">
                             <input type="text" id="newCasherPwdInput" class="text-input" placeholder="وشەی نهێنی نوێ بۆ Casher..." autocomplete="off" dir="ltr">
                             <button type="submit" id="saveCasherPwdBtn" class="btn-submit" style="flex:0 0 auto;padding:0 16px;background:#f59e0b;color:#000000;">💾 گۆڕین</button>
-                        </form>
-                    </div>
-
-                    <div style="background:var(--bg-sub);border:1px solid var(--border-color);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px;margin-top:8px;">
-                        <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-                            <div style="font-size:0.96rem;font-weight:900;">🔐 وشەی نهێنی گەڕانەوەی نێرگەلە (Return Password)</div>
-                            <span class="tag tag-out">تەنها لای Admin</span>
-                        </div>
-                        <div style="display:flex;align-items:center;justify-content:space-between;background:var(--bg-card);padding:9px 12px;border-radius:12px;border:1px solid var(--border-color);">
-                            <span style="font-size:0.82rem;font-weight:800;color:var(--text-muted);">وشەی نهێنی ئێستای گەڕانەوە:</span>
-                            <div style="display:flex;align-items:center;gap:8px;">
-                                <span id="currentReturnPwdDisplay" dir="ltr" style="font-size:1.05rem;font-weight:900;color:#ef4444;letter-spacing:0.08em;">555</span>
-                                <button type="button" id="toggleReturnPwdVisBtn" class="mini-action-btn" title="پیشاندان / شاردنەوە">🙈</button>
-                            </div>
-                        </div>
-                        <form id="changeReturnPwdForm" style="display:flex;gap:8px;">
-                            <input type="text" id="newReturnPwdInput" class="text-input" placeholder="وشەی نهێنی نوێ بۆ گەڕانەوە..." autocomplete="off" dir="ltr">
-                            <button type="submit" id="saveReturnPwdBtn" class="btn-submit" style="flex:0 0 auto;padding:0 16px;background:#ef4444;color:#ffffff;">💾 گۆڕین</button>
                         </form>
                     </div>
 
@@ -1431,8 +1615,197 @@
                 </div>
             </div>
 
+            <!-- 👑 SAROK (SUPER ADMIN 9060) FULL CONTROL PANEL -->
+            <div id="sarokControlPanel" class="sarok-panel hidden" data-admin-section="sarok">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                    <div>
+                        <div style="font-size:1.15rem;font-weight:900;color:#fbbf24;">👑 پانێڵی سەرۆک (9060) — کۆنتڕۆڵی تەواوی هەموو سایتەکە</div>
+                        <div style="font-size:0.78rem;color:var(--text-muted);font-weight:800;">هەر گۆڕانکارییەک لێرە بکەیت بۆ هەموو ئامێرەکان پاشەکەوت دەبێت</div>
+                    </div>
+                    <button type="button" id="sarokResetConfigBtn" class="mini-action-btn" style="border-color:#ef4444;color:#ef4444;">↺ گەڕاندنەوەی دیزاینی سەرەتا</button>
+                </div>
+
+                <form id="sarokConfigForm" style="display:flex;flex-direction:column;gap:12px;">
+                    <div class="sarok-grid">
+                        <div>
+                            <label class="field-label">ناوی سەرەوەی سایت (ئێستای ērest grocery):</label>
+                            <input type="text" id="cfgBrandTitle" class="text-input" placeholder="ērest grocery">
+                        </div>
+                        <div style="display:flex;gap:10px;align-items:flex-end;">
+                            <div style="flex:1;">
+                                <label class="field-label">ڕەنگی ناوی سەرەوە:</label>
+                                <input type="color" id="cfgBrandColor" style="width:100%;height:44px;border-radius:12px;border:1px solid var(--border-color);cursor:pointer;">
+                            </div>
+                            <div style="flex:1;">
+                                <label class="field-label">ڕەنگی LEDـی چوارچێوەی سەرەوە:</label>
+                                <input type="color" id="cfgBannerLedColor" style="width:100%;height:44px;border-radius:12px;border:1px solid var(--border-color);cursor:pointer;">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="sarok-grid">
+                        <div>
+                            <label class="field-label">ناوی هەژماری کاشێر:</label>
+                            <input type="text" id="cfgCasherLabel" class="text-input">
+                        </div>
+                        <div>
+                            <label class="field-label">ناوی هەژماری ئەدمین:</label>
+                            <input type="text" id="cfgAdminLabel" class="text-input">
+                        </div>
+                        <div>
+                            <label class="field-label">نووسینی دوگمەی هێنانەوە:</label>
+                            <input type="text" id="cfgReturnBtnText" class="text-input">
+                        </div>
+                        <div>
+                            <label class="field-label">نووسینی دوگمەی ناردن:</label>
+                            <input type="text" id="cfgSendBtnText" class="text-input">
+                        </div>
+                        <div>
+                            <label class="field-label">نووسینی دۆخی (ڕۆیشتن / لە دەرەوە):</label>
+                            <input type="text" id="cfgStatusOutText" class="text-input">
+                        </div>
+                        <div>
+                            <label class="field-label">نووسینی دۆخی (هاتنەوە / گەڕاوەتەوە):</label>
+                            <input type="text" id="cfgStatusRetText" class="text-input">
+                        </div>
+                    </div>
+
+                    <div class="sarok-grid">
+                        <div>
+                            <label class="field-label">ڕەنگی Notificationـی کاشێر (واتسئەپ):</label>
+                            <input type="color" id="cfgWaNotifColor" style="width:100%;height:44px;border-radius:12px;border:1px solid var(--border-color);cursor:pointer;">
+                        </div>
+                        <div>
+                            <label class="field-label">ڕەنگی Notificationـی ئۆردەری ئەدمین:</label>
+                            <input type="color" id="cfgAdminNotifColor" style="width:100%;height:44px;border-radius:12px;border:1px solid var(--border-color);cursor:pointer;">
+                        </div>
+                    </div>
+
+                    <div style="background:var(--bg-sub);padding:12px;border-radius:16px;border:1px solid var(--border-color);display:flex;flex-direction:column;gap:10px;">
+                        <div style="font-size:0.9rem;font-weight:900;">🖼️ ناو و وێنەی کەرەستەکان (خەڵوز، لاستیک، سۆندە)</div>
+                        <div class="sarok-grid">
+                            <div>
+                                <label class="field-label">ناوی خەڵوز:</label>
+                                <input type="text" id="cfgCharcoalName" class="text-input">
+                                <label class="mini-action-btn" style="display:inline-block;margin-top:6px;background:#3b82f6;color:#fff;border:none;">
+                                    📷 وێنە بۆ خەڵوز
+                                    <input type="file" id="cfgCharcoalImgFile" accept="image/*" style="display:none;">
+                                </label>
+                                <button type="button" id="cfgCharcoalImgReset" class="mini-action-btn">لابردنی وێنە</button>
+                            </div>
+                            <div>
+                                <label class="field-label">ناوی لاستیک:</label>
+                                <input type="text" id="cfgGrommetsName" class="text-input">
+                                <label class="mini-action-btn" style="display:inline-block;margin-top:6px;background:#3b82f6;color:#fff;border:none;">
+                                    📷 وێنە بۆ لاستیک
+                                    <input type="file" id="cfgGrommetsImgFile" accept="image/*" style="display:none;">
+                                </label>
+                                <button type="button" id="cfgGrommetsImgReset" class="mini-action-btn">لابردنی وێنە</button>
+                            </div>
+                            <div>
+                                <label class="field-label">ناوی سۆندە:</label>
+                                <input type="text" id="cfgHosesName" class="text-input">
+                                <label class="mini-action-btn" style="display:inline-block;margin-top:6px;background:#3b82f6;color:#fff;border:none;">
+                                    📷 وێنە بۆ سۆندە
+                                    <input type="file" id="cfgHosesImgFile" accept="image/*" style="display:none;">
+                                </label>
+                                <button type="button" id="cfgHosesImgReset" class="mini-action-btn">لابردنی وێنە</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-submit" style="background:linear-gradient(135deg, #f59e0b, #ef4444);color:#ffffff;font-size:1.02rem;">💾 پاشەکەوتکردنی هەموو گۆڕانکارییەکانی سەرۆک (9060)</button>
+                </form>
+            </div>
+
+            <!-- Admin -> Casher Custom Notification Sender (2-min display + WhatsApp sound) -->
+            <div class="mgmt-card" data-admin-section="notifications" style="border-color: rgba(16, 185, 129, 0.45);">
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+                    <div style="font-size:1.02rem;font-weight:900;">📢 ناردنی ئاگادارکردنەوە (Notification) بۆ Casher</div>
+                    <span class="tag tag-in">دەنگی واتسئەپ + ٢ خولەک لەسەر شاشە دەمێنێتەوە</span>
+                </div>
+                <form id="adminSendNotifForm" style="display:flex;flex-direction:column;gap:10px;">
+                    <textarea id="adminNotifTextInput" class="text-input" rows="2" placeholder="نامەیەک یان ئاگادارکردنەوەیەک بنووسە بۆ کاشێر..."></textarea>
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="submit" id="adminSendNotifBtn" class="btn-submit" style="background:#10b981;color:#ffffff;flex:2;">📤 ناردن بۆ Casher</button>
+                        <button type="button" id="testWaSoundBtn" class="btn-cancel" style="flex:1;">🔊 تاقیکردنەوەی دەنگ</button>
+                    </div>
+                </form>
+                <div id="adminLastSentNotifInfo" style="font-size:0.8rem;color:var(--text-muted);font-weight:800;"></div>
+
+                <div style="border-top:1px solid var(--border-color);padding-top:12px;margin-top:4px;display:flex;flex-direction:column;gap:10px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+                        <div style="font-size:0.98rem;font-weight:900;color:#22c55e;">📲 بەستنەوە بە WhatsApp (هەموو وردەکارییەکان)</div>
+                        <span class="tag tag-in" id="waModeBadge">دۆخ: دەستی + خۆکار</span>
+                    </div>
+
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <input type="tel" id="cfgWhatsappNumber" class="text-input" placeholder="نموونە: 07501234567 یان 9647501234567" dir="ltr" style="flex:2;min-width:200px;">
+                        <select id="cfgWhatsappMode" class="text-input" style="flex:1;min-width:180px;">
+                            <option value="manual">📲 دوگمەی WhatsApp (بە ١ کلیک)</option>
+                            <option value="greenapi">🟢 ناردنی خۆکار (Green-API — بەخۆڕایی)</option>
+                            <option value="callmebot">🤖 ناردنی خۆکار (CallMeBot API)</option>
+                            <option value="webhook">🔗 ناردنی خۆکار (Webhook)</option>
+                        </select>
+                    </div>
+
+                    <div id="waGreenApiBox" class="hidden" style="background:var(--bg-sub);padding:10px;border-radius:12px;border:1px solid rgba(34,197,94,0.45);display:flex;flex-direction:column;gap:8px;">
+                        <div style="font-size:0.84rem;font-weight:900;color:#22c55e;">🟢 ڕێکخستنی Green-API (هەژماری خۆڕایی $0/مانگانە — ٣ چات)</div>
+                        <input type="url" id="cfgGreenApiUrl" class="text-input" placeholder="apiUrl (نموونە: https://7103.api.greenapi.com)" dir="ltr" autocomplete="off">
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                            <input type="text" id="cfgGreenIdInstance" class="text-input" placeholder="idInstance (نموونە: 7103123456)" dir="ltr" autocomplete="off">
+                            <input type="text" id="cfgGreenApiToken" class="text-input" placeholder="apiTokenInstance" dir="ltr" autocomplete="off">
+                        </div>
+                        <div style="border-top:1px dashed var(--border-color);padding-top:8px;display:flex;flex-direction:column;gap:6px;">
+                            <label class="field-label" style="margin:0;color:#4ade80;">👥 یان ناردن بۆ گرووپی WhatsApp (ئارەزوومەندانە):</label>
+                            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                <input type="text" id="cfgGreenGroupId" class="text-input" placeholder="120363xxxxxxxx@g.us" dir="ltr" style="flex:2;min-width:180px;" autocomplete="off">
+                                <button type="button" id="fetchGreenGroupsBtn" class="mini-action-btn" style="border-color:#22c55e;color:#22c55e;padding:0 12px;font-size:0.84rem;">🔍 هێنانی گرووپەکان</button>
+                            </div>
+                            <select id="greenGroupsSelect" class="text-input hidden" style="padding:9px 10px;font-size:0.86rem;"></select>
+                            <div style="font-size:0.73rem;color:var(--text-muted);font-weight:700;">
+                                ئەگەر Group ID دابنێیت، نامەکان ڕاستەوخۆ دەچنە ناو گرووپەکە (لە بری ژمارەی تاکەکەسی).
+                            </div>
+                        </div>
+                    </div>
+
+                    <div id="waCallMeBotBox" class="hidden" style="background:var(--bg-sub);padding:10px;border-radius:12px;border:1px solid rgba(34,197,94,0.35);display:flex;flex-direction:column;gap:6px;">
+                        <label class="field-label" style="margin:0;color:#22c55e;">🔑 کلیل (API Key) ی CallMeBot بۆ ناردنی خۆکار بێ کلیک:</label>
+                        <input type="text" id="cfgWhatsappApiKey" class="text-input" placeholder="نموونە: 1234567" dir="ltr" autocomplete="off">
+                        <div style="font-size:0.75rem;color:var(--text-muted);font-weight:700;line-height:1.5;">
+                            بۆ وەرگرتنی API Key بەخۆڕایی: لە WhatsApp نامەی <code dir="ltr">I allow callmebot to send me messages</code> بنێرە بۆ <code dir="ltr">+34 644 31 95 65</code>.
+                        </div>
+                    </div>
+
+                    <div id="waWebhookBox" class="hidden" style="background:var(--bg-sub);padding:10px;border-radius:12px;border:1px solid rgba(59,130,246,0.35);display:flex;flex-direction:column;gap:6px;">
+                        <label class="field-label" style="margin:0;color:#60a5fa;">🔗 لینکی Webhook / API URL (Make / n8n / UltraMsg):</label>
+                        <input type="url" id="cfgWhatsappWebhookUrl" class="text-input" placeholder="https://hook.make.com/... یان لینکی API" dir="ltr" autocomplete="off">
+                    </div>
+
+                    <div style="display:flex;flex-direction:column;gap:7px;font-size:0.84rem;font-weight:800;">
+                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                            <input type="checkbox" id="cfgWhatsappEnabled" checked style="width:18px;height:18px;">
+                            <span>چالاککردنی نامەی WhatsApp لە کاتی فرۆشتن و هێنانەوەی نێرگەلە</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                            <input type="checkbox" id="cfgWhatsappAutoOpen" style="width:18px;height:18px;">
+                            <span>کردنەوەی خۆکاری WhatsApp ڕاستەوخۆ دوای فرۆشتن (تەنها لە دۆخی دستی)</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                            <input type="checkbox" id="cfgWhatsappSendOnReturn" checked style="width:18px;height:18px;">
+                            <span>ناردنی نامە لە کاتی هێنانەوەی نێرگەلەشدا</span>
+                        </label>
+                    </div>
+
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" id="saveWhatsappCfgBtn" class="btn-submit" style="flex:2;min-width:150px;background:#22c55e;color:#052e16;">💾 پاشەکەوتکردنی WhatsApp</button>
+                        <button type="button" id="testWhatsappMsgBtn" class="btn-cancel" style="flex:1;min-width:130px;border-color:#22c55e;color:#22c55e;">🧪 تاقیکردنەوەی نامە</button>
+                    </div>
+                </div>
+            </div>
+
             <!-- Financial & Inventory KPIs -->
-            <div class="stats-grid">
+            <div class="stats-grid" data-admin-section="overview">
                 <div class="stat-box">
                     <div class="stat-label">ماوە لە مارکێت (کۆگا)</div>
                     <div class="stat-value" style="color:#10b981;" id="statAvailable">6 / 6</div>
@@ -1456,7 +1829,7 @@
             </div>
 
             <!-- Consumed Supplies Calculator (5 Charcoal + 3 Small Grommets + 1 Hose per Hookah) -->
-            <div class="supplies-card">
+            <div class="supplies-card" data-admin-section="overview">
                 <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">
                     <div style="font-size:1.02rem;font-weight:900;">📦 حیسابی کەرەستە سەرفکراوەکان (بەپێی ژمارەی فرۆش)</div>
                     <span class="tag tag-out">هەر ١ نێرگەلە = ٥ ڕەژوو + ٣ لاستیکی سەری بچووک + ١ سۆندە</span>
@@ -1465,64 +1838,32 @@
                 <div class="supplies-grid">
                     <div class="supply-item">
                         <div>
-                            <div style="font-size:0.85rem;font-weight:900;color:var(--text-muted);">🔥 خەڵوز / ڕەژوو (5×)</div>
+                            <div id="supplyCharcoalLabel" style="font-size:0.85rem;font-weight:900;color:var(--text-muted);">🔥 خەڵوز / ڕەژوو (5×)</div>
                             <div style="font-size:1.45rem;font-weight:900;color:#ef4444;margin-top:2px;" id="supplyCharcoal">0 دانە</div>
                         </div>
-                        <div><span class="burning-charcoal-wrap" aria-hidden="true">
-        <svg viewBox="0 0 48 48" width="46" height="46" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-                <linearGradient id="fireGradOuter" x1="24" y1="4" x2="24" y2="30" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#fde047"/>
-                    <stop offset="45%" stop-color="#f97316"/>
-                    <stop offset="100%" stop-color="#dc2626"/>
-                </linearGradient>
-                <linearGradient id="fireGradInner" x1="24" y1="10" x2="24" y2="29" gradientUnits="userSpaceOnUse">
-                    <stop offset="0%" stop-color="#fef9c3"/>
-                    <stop offset="100%" stop-color="#facc15"/>
-                </linearGradient>
-                <radialGradient id="coalEmber" cx="50%" cy="50%" r="50%">
-                    <stop offset="0%" stop-color="#f97316"/>
-                    <stop offset="100%" stop-color="#1e293b"/>
-                </radialGradient>
-            </defs>
-            <!-- Sparks -->
-            <circle class="charcoal-spark-1" cx="17" cy="14" r="1.4" fill="#fde047"/>
-            <circle class="charcoal-spark-2" cx="31" cy="12" r="1.2" fill="#fb923c"/>
-            <!-- Outer Flickering Flame -->
-            <path class="flame-outer" d="M24 3 C29 10, 35 14, 34 22 C33 27, 29 30, 24 30 C19 30, 15 27, 14 22 C13 14, 19 10, 24 3 Z" fill="url(#fireGradOuter)"/>
-            <!-- Inner Flickering Flame -->
-            <path class="flame-inner" d="M24 11 C27 16, 30 18, 29 24 C28 27, 26 29, 24 29 C22 29, 20 27, 19 24 C18 18, 21 16, 24 11 Z" fill="url(#fireGradInner)"/>
-            <!-- Charcoal Cubes -->
-            <rect x="7" y="29" width="16" height="12" rx="3" fill="#0f172a" stroke="#334155" stroke-width="1.2"/>
-            <rect x="24" y="28" width="17" height="13" rx="3" fill="#1e293b" stroke="#475569" stroke-width="1.2"/>
-            <rect x="14" y="25" width="20" height="13" rx="3" fill="#0f172a" stroke="#ef4444" stroke-width="1.2"/>
-            <!-- Glowing Ember Cracks on Charcoal -->
-            <path class="ember-glow" d="M17 31 L22 33 L26 29 L31 32" stroke="#f97316" stroke-width="1.8" stroke-linecap="round"/>
-            <path class="ember-glow" d="M19 35 L28 35" stroke="#fde047" stroke-width="1.4" stroke-linecap="round"/>
-        </svg>
-    </span></div>
+                        <div id="supplyCharcoalVisual" style="font-size:1.8rem;">⬛</div>
                     </div>
 
                     <div class="supply-item">
                         <div>
-                            <div style="font-size:0.85rem;font-weight:900;color:var(--text-muted);">⭕ لاستیکی سەری نێرگەلەی بچووک (3×)</div>
+                            <div id="supplyGrommetsLabel" style="font-size:0.85rem;font-weight:900;color:var(--text-muted);">⭕ لاستیکی سەری نێرگەلەی بچووک (3×)</div>
                             <div style="font-size:1.45rem;font-weight:900;color:#f59e0b;margin-top:2px;" id="supplyGrommets">0 دانە</div>
                         </div>
-                        <div style="font-size:1.8rem;">🔘</div>
+                        <div id="supplyGrommetsVisual" style="font-size:1.8rem;">🔘</div>
                     </div>
 
                     <div class="supply-item">
                         <div>
-                            <div style="font-size:0.85rem;font-weight:900;color:var(--text-muted);">〰️ سۆندەی نێرگەلە (1×)</div>
+                            <div id="supplyHosesLabel" style="font-size:0.85rem;font-weight:900;color:var(--text-muted);">〰️ سۆندەی نێرگەلە (1×)</div>
                             <div style="font-size:1.45rem;font-weight:900;color:#3b82f6;margin-top:2px;" id="supplyHoses">0 دانە</div>
                         </div>
-                        <div style="font-size:1.8rem;">➰</div>
+                        <div id="supplyHosesVisual" style="font-size:1.8rem;">➰</div>
                     </div>
                 </div>
             </div>
 
             <!-- Full Orders Log Table -->
-            <div class="panel-card">
+            <div class="panel-card" data-admin-section="orders">
                 <div class="panel-header">
                     <div class="panel-title">📋 هەموو تۆمارەکانی فرۆشتن و گەڕانەوە (دەستکاریکردن و کۆنتڕۆڵی ئەدمین)</div>
                     <span class="tag tag-in" id="totalRecordsBadge">کۆی تۆمار: 0</span>
@@ -1549,7 +1890,7 @@
             </div>
 
             <!-- TOP Customers & VIP Leaderboard -->
-            <div class="panel-card">
+            <div class="panel-card" data-admin-section="orders">
                 <div class="panel-header">
                     <div class="panel-title">🏆 TOP موشتەرییەکان و لیستی VIP (لە ٣یەم داواکارییەوە دەبێتە VIP بە ڕەنگی سەوز)</div>
                     <span class="tag tag-in" id="vipCountBadge">VIP: 0 موشتەری</span>
@@ -1620,7 +1961,7 @@
                 </div>
 
                 <div class="modal-actions">
-                    <button type="submit" class="btn-submit">🚀 تۆمارکردن و ناردن</button>
+                    <button type="submit" id="sendOrderSubmitBtn" class="btn-submit">🚀 تۆمارکردن و ناردن</button>
                     <button type="button" id="cancelOrderModalBtn" class="btn-cancel">پاشگەزبوونەوە</button>
                 </div>
             </form>
@@ -1638,39 +1979,6 @@
                 <button type="button" id="closeReturnModalBtn" class="btn-close">✕</button>
             </div>
             <div id="returnListContainer" style="display:flex;flex-direction:column;gap:10px;"></div>
-        </div>
-    </div>
-
-    <!-- Confirm Return Details Modal (Who returned + Return Time + Return Password) -->
-    <div id="confirmReturnModal" class="modal-backdrop">
-        <div class="modal-box">
-            <div class="modal-head">
-                <div>
-                    <div id="confirmReturnTitle" style="font-size:1.1rem;font-weight:900;">✅ پشتڕاستکردنەوەی گەڕانەوەی نێرگەلە</div>
-                    <div style="font-size:0.8rem;color:var(--text-muted);font-weight:700;">ناوی ئەو کەسەی هێنایەوە و کات و وشەی نهێنی بنووسە</div>
-                </div>
-                <button type="button" id="closeConfirmReturnModalBtn" class="btn-close">✕</button>
-            </div>
-            <form id="confirmReturnForm" style="display:flex;flex-direction:column;gap:12px;">
-                <div>
-                    <label class="field-label">کێ نێرگەلەکەی هێنایەوە؟ (دەستنیشان بکە):</label>
-                    <div id="returnCarrierGrid" class="pill-grid"></div>
-                    <div id="errReturnCarrier" class="error-msg">⚠️ تکایە دیاری بکە کێ هێنایەوە!</div>
-                </div>
-                <div>
-                    <label class="field-label" for="returnTimeInput">کاتی هاتنەوە:</label>
-                    <input type="text" id="returnTimeInput" class="text-input" dir="ltr" required>
-                </div>
-                <div>
-                    <label class="field-label" for="returnPwdInput">وشەی نهێنی گەڕانەوە (Password):</label>
-                    <input type="password" inputmode="numeric" id="returnPwdInput" class="text-input" placeholder="وشەی نهێنی گەڕانەوە بنووسە..." autocomplete="off">
-                    <div id="errReturnPwd" class="error-msg">⚠️ وشەی نهێنی گەڕانەوە هەڵەیە!</div>
-                </div>
-                <div class="modal-actions">
-                    <button type="submit" class="btn-submit" style="background:#10b981;color:#ffffff;">✓ پشتڕاستکردنەوەی گەڕانەوە</button>
-                    <button type="button" id="cancelConfirmReturnBtn" class="btn-cancel">پاشگەزبوونەوە</button>
-                </div>
-            </form>
         </div>
     </div>
 
@@ -1717,6 +2025,10 @@
                 <div>
                     <label class="field-label">ڕەنگی LED هەڵبژێرە (هەموو ڕەنگەکان):</label>
                     <div id="editFlavorLedPalette" class="led-palette-grid"></div>
+                    <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+                        <label style="font-size:0.8rem;font-weight:900;">🎨 یان هەر ڕەنگێک خۆت دەتەوێت:</label>
+                        <input type="color" id="editFlavorCustomColorPicker" value="#3b82f6" style="width:44px;height:34px;border:none;border-radius:8px;cursor:pointer;background:transparent;">
+                    </div>
                 </div>
                 <div class="modal-actions">
                     <button type="submit" class="btn-submit" style="background:#10b981;color:#ffffff;">💾 پاشەکەوتکردن</button>
@@ -1800,18 +2112,303 @@
             </div>
             <div id="overdueAlertItemsList" style="display:flex;flex-direction:column;gap:10px;max-height:46vh;overflow-y:auto;"></div>
             <button type="button" id="dismissOverdueModalBtn" class="btn-submit" style="background:#ef4444;color:#ffffff;font-size:1.05rem;padding:15px;">
-                باشە، ئاگادارم (هەموو ٢ خولەک جارێک ئاگادارت دەکاتەوە)
+                باشە، ئاگادارم (هەموو ٣ کاتژمێر جارێک ئاگادارت دەکاتەوە)
             </button>
         </div>
     </div>
 
+    <!-- WhatsApp-style Notification Popup (Casher / 2 mins) -->
+    <div id="waNotifBanner" class="wa-notif-banner">
+        <div class="wa-notif-head">
+            <span>💬 ئاگادارکردنەوە لە Adminـەوە</span>
+            <button type="button" id="closeWaNotifBtn" class="mini-action-btn" style="background:rgba(0,0,0,0.35);color:#fff;border-color:rgba(255,255,255,0.35);">✕ داخستن</button>
+        </div>
+        <div id="waNotifBody" class="wa-notif-body"></div>
+        <div id="waNotifTimerInfo" style="font-size:0.74rem;color:#a7f3d0;font-weight:800;">⏱️ بۆ ماوەی ٢ خولەک لەسەر شاشە دەمێنێتەوە</div>
+    </div>
+
+    <!-- Sarok (9060) Universal Double-Tap Text Editor Modal -->
+    <div id="sarokTextEditModal" class="modal-backdrop" style="z-index:2500;">
+        <div class="modal-box" style="max-width:440px;">
+            <div class="modal-head">
+                <div style="font-size:1.05rem;font-weight:900;color:#fbbf24;">✏️ دەستکاریکردنی نووسین (سەرۆک 9060)</div>
+                <button type="button" id="closeSarokTextEditBtn" class="btn-close">✕</button>
+            </div>
+            <form id="sarokTextEditForm" style="display:flex;flex-direction:column;gap:12px;">
+                <div>
+                    <label class="field-label">نووسینی نوێ:</label>
+                    <textarea id="sarokTextEditInput" class="text-input" rows="3" required></textarea>
+                </div>
+                <div style="display:flex;align-items:center;gap:10px;">
+                    <label class="field-label" style="margin:0;">ڕەنگی نووسین (ئارەزوومەندانە):</label>
+                    <input type="color" id="sarokTextColorInput" value="#ffffff" style="width:46px;height:36px;border:none;border-radius:8px;cursor:pointer;background:transparent;">
+                    <button type="button" id="sarokTextColorClearBtn" class="mini-action-btn">ڕەنگی ئاسایی</button>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-submit" style="background:#10b981;color:#fff;">💾 پاشەکەوتکردن</button>
+                    <button type="button" id="sarokTextResetSingleBtn" class="btn-cancel">↺ سەرەتا</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Admin Print Center & Live Test Preview Modal -->
+    <div id="printCenterModal" class="modal-backdrop" style="z-index:2200;">
+        <div class="modal-box" style="max-width:760px;">
+            <div class="modal-head">
+                <div style="font-size:1.1rem;font-weight:900;color:#10b981;">🖨️ بەشی پرینت و تێستکردنی داتا (Admin / Ctrl+P)</div>
+                <button type="button" id="closePrintCenterBtn" class="btn-close">✕</button>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:var(--bg-sub);padding:10px 12px;border-radius:14px;border:1px solid var(--border-color);">
+                <div style="display:flex;gap:8px;align-items:center;">
+                    <span style="font-size:0.86rem;font-weight:900;">قەبارەی کاغەز:</span>
+                    <button type="button" id="printSizeA4Btn" class="choice-btn active-carrier">📄 A4 (پەڕەی گەورە)</button>
+                    <button type="button" id="printSizeSmallBtn" class="choice-btn">🧾 بچووک (80mm)</button>
+                </div>
+                <button type="button" id="executePrintBtn" class="btn-submit" style="flex:0 0 auto;padding:10px 18px;background:#10b981;color:#fff;">🖨️ پرینتکردن ئێستا</button>
+            </div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+                <div>
+                    <label class="field-label">ناونیشانی سەرەوەی پرینت (دەستکاری بکە):</label>
+                    <input type="text" id="printHeaderTitleInput" class="text-input" value="ڕاپۆرتی فرۆشتن و هێنانەوەی نێرگەلە - ērest grocery" style="padding:8px 10px;font-size:0.86rem;">
+                </div>
+                <div>
+                    <label class="field-label">تێبینی خوارەوەی پرینت:</label>
+                    <input type="text" id="printFooterNoteInput" class="text-input" value="سوپاس بۆ کارکردنتان" style="padding:8px 10px;font-size:0.86rem;">
+                </div>
+            </div>
+
+            <div style="background:var(--bg-sub);padding:10px 12px;border-radius:14px;border:1px solid var(--border-color);display:flex;flex-direction:column;gap:8px;">
+                <div style="font-size:0.84rem;font-weight:900;color:var(--text-muted);">☑️ چی لە پرینتەکەدا دەربکەوێت و چی لاببرێت؟ (هەرچی نەتەوێت لایبدە):</div>
+                <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:0.82rem;font-weight:800;">
+                    <label><input type="checkbox" class="print-col-chk" data-col="summary" checked> کورتەی پارە و ژمارە</label>
+                    <label><input type="checkbox" class="print-col-chk" data-col="flavor" checked> تامی نێرگەلە</label>
+                    <label><input type="checkbox" class="print-col-chk" data-col="orderName" checked> ناو / ژمارەی ئۆردەر</label>
+                    <label><input type="checkbox" class="print-col-chk" data-col="carrier" checked> کارمەند</label>
+                    <label><input type="checkbox" class="print-col-chk" data-col="location" checked> شوێن (بینا/نهۆم/دەرگا)</label>
+                    <label><input type="checkbox" class="print-col-chk" data-col="sentTime" checked> کاتی بردن (ڕۆژ و کاتژمێر)</label>
+                    <label><input type="checkbox" class="print-col-chk" data-col="returnTime" checked> کاتی هێنانەوە</label>
+                    <label><input type="checkbox" class="print-col-chk" data-col="price" checked> نرخ</label>
+                    <label><input type="checkbox" class="print-col-chk" data-col="dailyBreakdown" checked> داتای هەموو ڕۆژەکان</label>
+                    <label><input type="checkbox" class="print-col-chk" data-col="topCustomers" checked> زۆرترین ئۆردەر (کێ زۆرترین داوای کردووە)</label>
+                    <label><input type="checkbox" class="print-col-chk" data-col="topCarriers" checked> کێ بردوویەتی (کارمەندەکان)</label>
+                    <label><input type="checkbox" class="print-col-chk" data-col="topFlavors" checked> کام تام زۆر دەڕوات</label>
+                    <label><input type="checkbox" class="print-col-chk" data-col="supplies" checked> کەرەستە سەرفکراوەکان</label>
+                </div>
+            </div>
+
+            <div>
+                <div style="font-size:0.84rem;font-weight:900;color:#f59e0b;margin-bottom:6px;">👁️ تێستی پرینت (بەم شێوەیە لەسەر کاغەز دەردەچێت):</div>
+                <div id="printPreviewContainer" class="print-preview-frame"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Dedicated Print Output Sheet -->
+    <div id="printReportSheet" dir="rtl"></div>
+
+    <!-- Hamburger Menu Drawer (☰) -->
+    <div id="adminMenuDrawer" class="menu-drawer-backdrop">
+        <div class="menu-drawer-panel">
+            <div style="display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border-color);padding-bottom:10px;">
+                <div style="font-size:1.08rem;font-weight:900;">☰ بەشەکانی بەڕێوەبردن</div>
+                <button type="button" id="closeAdminMenuBtn" class="btn-close">✕</button>
+            </div>
+            <button type="button" class="menu-nav-btn active" data-menu-tab="overview">📊 گشتی و فرۆشتن</button>
+            <button type="button" class="menu-nav-btn" data-menu-tab="hookahs">💨 زیادکردن و گۆڕینی نێرگەلە + LED</button>
+            <button type="button" class="menu-nav-btn" data-menu-tab="staff">👥 کارمەندەکان و وشەی نهێنی</button>
+            <button type="button" class="menu-nav-btn" data-menu-tab="notifications">📢 ناردنی Notification (واتسئەپ)</button>
+            <button type="button" class="menu-nav-btn" data-menu-tab="orders">📋 تۆماری ئۆردەرەکان و VIP</button>
+            <button type="button" class="menu-nav-btn" data-menu-tab="print">🖨️ پرینت و تێست (A4 / بچووک)</button>
+            <button type="button" id="menuTabSarokBtn" class="menu-nav-btn hidden" data-menu-tab="sarok" style="border-color:#f59e0b;color:#fbbf24;">👑 کۆنتڕۆڵی سەرۆک (9060)</button>
+            <button type="button" class="menu-nav-btn" data-menu-tab="all" style="margin-top:6px;border-style:dashed;">📑 پیشاندانی هەموو بەشەکان</button>
+        </div>
+    </div>
+
     <div id="toastBox" class="toast"></div>
+    <a id="waActionBar" href="#" target="_blank" rel="noopener" style="display:none;position:fixed;bottom:68px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#16a34a,#22c55e);color:#ffffff;padding:12px 20px;border-radius:16px;font-size:0.95rem;font-weight:900;text-decoration:none;z-index:1300;box-shadow:0 12px 28px rgba(34,197,94,0.45);border:2px solid #bbf7d0;align-items:center;gap:8px;max-width:92vw;text-align:center;">
+        <span>📲</span>
+        <span id="waActionBarText">ناردنی نامە لە WhatsApp</span>
+    </a>
 
     <script>
         (function () {
-            const SUPABASE_REST_URL = 'https://saeeksxainbscnawxuq.supabase.co/rest/v1';
-            const SUPABASE_ANON_KEY = 'sb_publishable__RtoaXlgXLBXbt1MZevi9w_0rv66caC';
+            const SUPABASE_REST_URL = 'https://saeeksxainbscnawxuqo.supabase.co/rest/v1';
+            const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InNhZWVrc3hhaW5ic2NuYXd4dXFvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxNDUyNzksImV4cCI6MjExMjcyMTI3OX0.mhgwUwhW3vbt7hWlUk85RfgENkUF4HaxNR4340DoTYs';
             const CASHER_PWD_MARKER = '__CASHER_PWD__:';
+            const NOTIF_MARKER = '__NOTIF__:';
+            const CONFIG_MARKER = '__APP_CONFIG__:';
+            const CONFIG_KEY = 'erest_hookah_app_config_v1';
+
+            const DEFAULT_APP_CONFIG = {
+                brandTitle: 'ērest grocery',
+                brandColor: '#ef4444',
+                bannerLedColor: '#ffffff',
+                casherLabel: 'Casher (کاشێر)',
+                adminLabel: 'Admin (paiwast)',
+                returnBtnText: '🔄 هێنانەوەی نێرگەلە',
+                sendBtnText: '🚀 تۆمارکردن و ناردن',
+                statusOutText: 'لە دەرەوەیە',
+                statusRetText: 'گەڕاوەتەوە',
+                waNotifColor: '#065f46',
+                adminNotifColor: '#1d4ed8',
+                charcoalName: '🔥 خەڵوز / ڕەژوو (5×)',
+                grommetsName: '⭕ لاستیکی سەری نێرگەلەی بچووک (3×)',
+                hosesName: '〰️ سۆندەی نێرگەلە (1×)',
+                charcoalImg: null,
+                grommetsImg: null,
+                hosesImg: null,
+                flavorOrder: [],
+                customTexts: {},
+                whatsappNumber: '',
+                whatsappEnabled: true,
+                whatsappMode: 'manual',
+                whatsappApiKey: '',
+                whatsappWebhookUrl: '',
+                greenApiUrl: '',
+                greenIdInstance: '',
+                greenApiToken: '',
+                greenGroupId: '',
+                whatsappAutoOpen: false,
+                whatsappSendOnReturn: true
+            };
+            let appConfig = Object.assign({}, DEFAULT_APP_CONFIG);
+            try {
+                const savedCfg = localStorage.getItem(CONFIG_KEY);
+                if (savedCfg) appConfig = Object.assign({}, DEFAULT_APP_CONFIG, JSON.parse(savedCfg));
+            } catch (e) {}
+
+            function saveAppConfigLocal() {
+                try { localStorage.setItem(CONFIG_KEY, JSON.stringify(appConfig)); } catch (e) {}
+            }
+
+            async function saveAppConfigToSupabase() {
+                saveAppConfigLocal();
+                try {
+                    const existing = await supabaseRequest('/staff?select=id,name');
+                    const cfgRow = Array.isArray(existing) ? existing.find(r => String(r.name || '').startsWith(CONFIG_MARKER)) : null;
+                    const encoded = CONFIG_MARKER + JSON.stringify(appConfig);
+                    if (cfgRow && cfgRow.id) {
+                        await supabaseRequest(`/staff?id=eq.${encodeURIComponent(cfgRow.id)}`, {
+                            method: 'PATCH',
+                            body: JSON.stringify({ name: encoded })
+                        });
+                    } else {
+                        await supabaseRequest('/staff', {
+                            method: 'POST',
+                            body: JSON.stringify({ name: encoded })
+                        });
+                    }
+                } catch (err) {
+                    handleSupabaseError(err, 'پاشەکەوتکردنی  ڕێکخستنەکان');
+                }
+            }
+
+            function applyAppConfigToUI() {
+                // Brand title & colors
+                buildAnimatedBanner('loginBannerText');
+                buildAnimatedBanner('erestBannerText');
+                document.querySelectorAll('.erest-title').forEach(el => {
+                    el.style.color = appConfig.brandColor || '#ef4444';
+                });
+                // Banner LED color override
+                let dynLedStyle = document.getElementById('dynamicSarokStyle');
+                if (!dynLedStyle) {
+                    dynLedStyle = document.createElement('style');
+                    dynLedStyle.id = 'dynamicSarokStyle';
+                    document.head.appendChild(dynLedStyle);
+                }
+                const bLed = appConfig.bannerLedColor || '#ffffff';
+                dynLedStyle.textContent = `.led-banner-wrap::before { background: conic-gradient(transparent 0deg, transparent 195deg, ${bLed}55 245deg, ${bLed} 305deg, ${bLed}88 340deg, transparent 360deg) !important; } .led-banner-wrap { box-shadow: 0 0 20px ${bLed}44 !important; }`;
+
+                // Role labels
+                const cLbl = document.getElementById('loginCasherRoleLabel');
+                const aLbl = document.getElementById('loginAdminRoleLabel');
+                if (cLbl) cLbl.textContent = appConfig.casherLabel || DEFAULT_APP_CONFIG.casherLabel;
+                if (aLbl) aLbl.textContent = appConfig.adminLabel || DEFAULT_APP_CONFIG.adminLabel;
+
+                // Hero Return & Send buttons
+                const heroRet = document.getElementById('heroReturnBtnTitle');
+                if (heroRet && currentRole !== 'admin') {
+                    heroRet.textContent = appConfig.returnBtnText || DEFAULT_APP_CONFIG.returnBtnText;
+                }
+                const sendBtn = document.getElementById('sendOrderSubmitBtn');
+                if (sendBtn) sendBtn.textContent = appConfig.sendBtnText || DEFAULT_APP_CONFIG.sendBtnText;
+
+                // Notification colors
+                const waBanner = document.getElementById('waNotifBanner');
+                if (waBanner) {
+                    const wc = appConfig.waNotifColor || '#065f46';
+                    waBanner.style.background = `linear-gradient(135deg, ${wc}, ${wc}dd)`;
+                }
+                const admNotifBox = document.getElementById('adminOrderNotifBox');
+                if (admNotifBox) {
+                    const ac = appConfig.adminNotifColor || '#1d4ed8';
+                    admNotifBox.style.background = `linear-gradient(135deg, ${ac}, ${ac}dd)`;
+                }
+
+                // Supplies names & images
+                const chLbl = document.getElementById('supplyCharcoalLabel');
+                const grLbl = document.getElementById('supplyGrommetsLabel');
+                const hoLbl = document.getElementById('supplyHosesLabel');
+                if (chLbl) chLbl.textContent = appConfig.charcoalName || DEFAULT_APP_CONFIG.charcoalName;
+                if (grLbl) grLbl.textContent = appConfig.grommetsName || DEFAULT_APP_CONFIG.grommetsName;
+                if (hoLbl) hoLbl.textContent = appConfig.hosesName || DEFAULT_APP_CONFIG.hosesName;
+
+                const chVis = document.getElementById('supplyCharcoalVisual');
+                const grVis = document.getElementById('supplyGrommetsVisual');
+                const hoVis = document.getElementById('supplyHosesVisual');
+                if (chVis) chVis.innerHTML = appConfig.charcoalImg ? `<img src="${escapeHtml(appConfig.charcoalImg)}" style="width:46px;height:46px;object-fit:cover;border-radius:10px;">` : '⬛';
+                if (grVis) grVis.innerHTML = appConfig.grommetsImg ? `<img src="${escapeHtml(appConfig.grommetsImg)}" style="width:46px;height:46px;object-fit:cover;border-radius:10px;">` : '🔘';
+                if (hoVis) hoVis.innerHTML = appConfig.hosesImg ? `<img src="${escapeHtml(appConfig.hosesImg)}" style="width:46px;height:46px;object-fit:cover;border-radius:10px;">` : '➰';
+
+                applyCustomTexts();
+
+                const waNumEl = document.getElementById('cfgWhatsappNumber');
+                const waEnEl = document.getElementById('cfgWhatsappEnabled');
+                const waModeEl = document.getElementById('cfgWhatsappMode');
+                const waKeyEl = document.getElementById('cfgWhatsappApiKey');
+                const waHookEl = document.getElementById('cfgWhatsappWebhookUrl');
+                const waAutoEl = document.getElementById('cfgWhatsappAutoOpen');
+                const waRetEl = document.getElementById('cfgWhatsappSendOnReturn');
+                if (waNumEl && document.activeElement !== waNumEl) waNumEl.value = appConfig.whatsappNumber || '';
+                if (waEnEl) waEnEl.checked = appConfig.whatsappEnabled !== false;
+                if (waModeEl && document.activeElement !== waModeEl) waModeEl.value = appConfig.whatsappMode || 'manual';
+                if (waKeyEl && document.activeElement !== waKeyEl) waKeyEl.value = appConfig.whatsappApiKey || '';
+                if (waHookEl && document.activeElement !== waHookEl) waHookEl.value = appConfig.whatsappWebhookUrl || '';
+                const gUrlEl = document.getElementById('cfgGreenApiUrl');
+                const gIdEl = document.getElementById('cfgGreenIdInstance');
+                const gTokEl = document.getElementById('cfgGreenApiToken');
+                if (gUrlEl && document.activeElement !== gUrlEl) gUrlEl.value = appConfig.greenApiUrl || '';
+                if (gIdEl && document.activeElement !== gIdEl) gIdEl.value = appConfig.greenIdInstance || '';
+                if (gTokEl && document.activeElement !== gTokEl) gTokEl.value = appConfig.greenApiToken || '';
+                const gGrpEl = document.getElementById('cfgGreenGroupId');
+                if (gGrpEl && document.activeElement !== gGrpEl) gGrpEl.value = appConfig.greenGroupId || '';
+                if (waAutoEl) waAutoEl.checked = Boolean(appConfig.whatsappAutoOpen);
+                if (waRetEl) waRetEl.checked = appConfig.whatsappSendOnReturn !== false;
+                updateWhatsappModeVisibility();
+
+                // Populate Sarok inputs if visible
+                if (isSuperAdmin) {
+                    const setVal = (id, v) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = v || ''; };
+                    setVal('cfgBrandTitle', appConfig.brandTitle);
+                    setVal('cfgBrandColor', appConfig.brandColor);
+                    setVal('cfgBannerLedColor', appConfig.bannerLedColor);
+                    setVal('cfgCasherLabel', appConfig.casherLabel);
+                    setVal('cfgAdminLabel', appConfig.adminLabel);
+                    setVal('cfgReturnBtnText', appConfig.returnBtnText);
+                    setVal('cfgSendBtnText', appConfig.sendBtnText);
+                    setVal('cfgStatusOutText', appConfig.statusOutText);
+                    setVal('cfgStatusRetText', appConfig.statusRetText);
+                    setVal('cfgWaNotifColor', appConfig.waNotifColor);
+                    setVal('cfgAdminNotifColor', appConfig.adminNotifColor);
+                    setVal('cfgCharcoalName', appConfig.charcoalName);
+                    setVal('cfgGrommetsName', appConfig.grommetsName);
+                    setVal('cfgHosesName', appConfig.hosesName);
+                }
+            }
 
             const STORAGE_KEY = 'erest_hookah_permanent_db_v1';
             const FLAVORS_KEY = 'erest_hookah_flavors_db_v1';
@@ -1826,8 +2423,11 @@
             const GROMMETS_PER_HOOKAH = 3;
             const HOSE_PER_HOOKAH = 1;
 
-            const TWELVE_HOURS_MS = 12 * 60 * 60 * 1000;
+            const TWELVE_HOURS_MS = 3 * 60 * 60 * 1000; // 3 hours overdue reminder
+            const THREE_HOURS_MS = 3 * 60 * 60 * 1000;
             const SIXTEEN_HOURS_MS = 16 * 60 * 60 * 1000;
+            const ONE_HOUR_MS = 60 * 60 * 1000;
+            const FIVE_MINUTES_MS = 5 * 60 * 1000;
             const TWO_MINUTES_MS = 2 * 60 * 1000;
 
             const LED_COLORS = [
@@ -1844,11 +2444,12 @@
             ];
 
             const DEFAULT_FLAVORS = [
-                { id: 'double_apple', name: 'دوو سێو', total: 1, led: 'led-red', pos: 'top', icon: '🍎' },
-                { id: 'lemon_mint', name: 'لیمۆ نەعنا', total: 1, led: 'led-yellow', pos: 'top', icon: '🍋' },
-                { id: 'english', name: 'ئینگلیزی', total: 2, led: 'led-blue', pos: 'center', icon: '👑' },
-                { id: 'gum_mint', name: 'بنێشت نەعنا', total: 1, led: 'led-green', pos: 'bottom', icon: '🌿' },
-                { id: 'baghdadi', name: 'بەغدادی', total: 1, led: 'led-white', pos: 'bottom', icon: '⭐' }
+                { id: 'english', name: 'ئینگلیزی', total: 2, led: 'led-blue', pos: 'multi', icon: '👑' },
+                { id: 'lemon_mint', name: 'لیمۆ نەعنا', total: 1, led: 'led-yellow', pos: 'multi', icon: '🍋' },
+                { id: 'gum_mint', name: 'بنێشت نەعنا', total: 1, led: 'led-green', pos: 'multi', icon: '🌿' },
+                { id: 'FLV_1797279273645', name: 'بنێشت گندۆرە', total: 1, led: '#84cc16', pos: 'multi', icon: '🍈' },
+                { id: 'baghdadi', name: 'بەغدادی', total: 1, led: 'led-purple', pos: 'multi', icon: '⭐' },
+                { id: 'double_apple', name: 'توفاح تین', total: 1, led: 'led-red', pos: 'multi', icon: '🍎' }
             ];
 
             const DEFAULT_CARRIERS = ['Yousf', 'dana', 'rover', 'karox', 'karmandi market'];
@@ -1858,26 +2459,290 @@
             let carriers = [];
             let orders = [];
             let customImages = {};
-            const RETURN_PWD_KEY = 'erest_hookah_return_pwd_v1';
             let casherPassword = '123';
             let casherPwdStaffRowId = null;
             let showCasherPwdPlain = true;
-            let returnPassword = '555';
-            let showReturnPwdPlain = true;
-            let pendingReturnOrderId = null;
-            let chosenReturnCarrier = null;
-            try {
-                const rp = localStorage.getItem(RETURN_PWD_KEY);
-                if (rp && rp.trim()) returnPassword = rp.trim();
-            } catch (e) {}
 
             let selectedLoginRole = 'casher';
             let currentRole = null; // 'casher' | 'admin'
+            let isSuperAdmin = false; // true when logged in with 9060
+            let touchReorderMode = false;
+            let selectedTouchReorderId = null;
             let activeFlavorId = null;
             let chosenCarrier = null;
             let chosenApartment = null;
             let chosenFloor = null;
             let last12hPopupTimestamp = 0;
+            let knownOrderIds = new Set();
+            let firstSyncDone = false;
+            let adminOrderNotifDismissed = false;
+            let lastHourlyAdminReminderAt = 0;
+            let adminHourlyHideTimeout = null;
+            let lastSeenNotifId = localStorage.getItem('erest_last_seen_notif_id') || '';
+            let waNotifHideTimeout = null;
+            let audioCtx = null;
+
+            function playWhatsAppSound() {
+                try {
+                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                    if (!AudioCtx) return;
+                    if (!audioCtx) audioCtx = new AudioCtx();
+                    if (audioCtx.state === 'suspended') audioCtx.resume();
+                    const now = audioCtx.currentTime;
+                    // Classic two-tone WhatsApp-like chime
+                    [
+                        { freq: 880, start: 0, dur: 0.11 },
+                        { freq: 1174.66, start: 0.12, dur: 0.18 }
+                    ].forEach(note => {
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(note.freq, now + note.start);
+                        gain.gain.setValueAtTime(0.001, now + note.start);
+                        gain.gain.exponentialRampToValueAtTime(0.28, now + note.start + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + note.start + note.dur);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now + note.start);
+                        osc.stop(now + note.start + note.dur + 0.02);
+                    });
+                } catch (e) {}
+            }
+
+            function normalizeWhatsappNumber(raw) {
+                let digits = String(raw || '').replace(/\D/g, '');
+                if (digits.startsWith('00')) digits = digits.slice(2);
+                if (digits.startsWith('07') && digits.length === 11) digits = '964' + digits.slice(1);
+                return digits;
+            }
+
+            function updateWhatsappModeVisibility() {
+                const modeSel = document.getElementById('cfgWhatsappMode');
+                const mode = (modeSel ? modeSel.value : appConfig.whatsappMode) || 'manual';
+                const greenBox = document.getElementById('waGreenApiBox');
+                const callBox = document.getElementById('waCallMeBotBox');
+                const hookBox = document.getElementById('waWebhookBox');
+                const badge = document.getElementById('waModeBadge');
+                if (greenBox) greenBox.classList.toggle('hidden', mode !== 'greenapi');
+                if (callBox) callBox.classList.toggle('hidden', mode !== 'callmebot');
+                if (hookBox) hookBox.classList.toggle('hidden', mode !== 'webhook');
+                if (badge) {
+                    badge.textContent = mode === 'greenapi'
+                        ? 'دۆخ: خۆکار (Green-API)'
+                        : mode === 'callmebot'
+                            ? 'دۆخ: خۆکار (CallMeBot)'
+                            : mode === 'webhook'
+                                ? 'دۆخ: خۆکار (Webhook)'
+                                : 'دۆخ: دوگمەی WhatsApp';
+                }
+            }
+
+            function getOrderWhatsappStats(ord) {
+                const totalHookahs = flavors.reduce((sum, f) => sum + (Number(f.total) || 0), 0);
+                const outCount = orders.filter(o => o.status === 'OUT').length;
+                const totalAvail = Math.max(0, totalHookahs - outCount);
+                const flvCounts = getFlavorCounts(ord.flavorId);
+                const todayStr = getTodayStr();
+                const todayOrders = orders.filter(o => o.departedDate === todayStr);
+                const todayRevenue = todayOrders.reduce((s, o) => s + (o.price || PRICE_PER_HOOKAH), 0);
+                const totalRevenue = orders.reduce((s, o) => s + (o.price || PRICE_PER_HOOKAH), 0);
+                const custMap = computeCustomerStats();
+                const custInfo = custMap.get(getCustomerKey(ord));
+                const custCount = custInfo ? custInfo.count : 1;
+                const isVip = custCount >= 3;
+                const recordedBy = currentRole === 'admin'
+                    ? (isSuperAdmin ? 'سەرۆک (9060)' : 'Admin')
+                    : 'Casher';
+                return { totalHookahs, outCount, totalAvail, flvCounts, todayOrdersCount: todayOrders.length, todayRevenue, totalSold: orders.length, totalRevenue, custCount, isVip, recordedBy };
+            }
+
+            function buildSaleWhatsappMessage(ord) {
+                const st = getOrderWhatsappStats(ord);
+                const vipLine = st.isVip ? `👑 VIP (${st.custCount}یەمین داواکاری)` : `ئاسایی (${st.custCount}/3)`;
+                const brand = (appConfig && appConfig.brandTitle) ? appConfig.brandTitle : 'ērest grocery';
+                return [
+                    `🚀 *فرۆشتنی نوێی نێرگەلە — ${brand}*`,
+                    `━━━━━━━━━━━━━━`,
+                    `🧾 ناو / ژمارەی ئۆردەر: *${ord.orderName}*`,
+                    `🏅 پلەی موشتەری: ${vipLine}`,
+                    `💨 تامی نێرگەلە: *${ord.flavorName}*`,
+                    `👤 کارمەند (کێ بردی): *${ord.carrier}*`,
+                    `📍 شوێن: بینای *${ord.apartment}* | نهۆمی *${ord.floor}* | دەرگای *${ord.door}*`,
+                    `💵 نرخ: *${formatIQD(ord.price || PRICE_PER_HOOKAH)}*`,
+                    `🕒 کاتی ناردن: ${ord.departedDate} — ${ord.departedTime}`,
+                    `📦 کەرەستە: ${CHARCOAL_PER_HOOKAH} ڕەژوو + ${GROMMETS_PER_HOOKAH} لاستیک + ${HOSE_PER_HOOKAH} سۆندە`,
+                    `━━━━━━━━━━━━━━`,
+                    `📊 ماوە لە کۆگا (${ord.flavorName}): *${st.flvCounts.available} / ${st.flvCounts.total}*`,
+                    `🏪 کۆی بەردەست: *${st.totalAvail} / ${st.totalHookahs}* | لە دەرەوەن: *${st.outCount}*`,
+                    `📅 داهاتی ئەمڕۆ: *${formatIQD(st.todayRevenue)}* (${st.todayOrdersCount} نێرگەلە)`,
+                    `💰 کۆی گشتی داهات: *${formatIQD(st.totalRevenue)}* (${st.totalSold} فرۆش)`,
+                    `🛡️ تۆمارکرا لەلایەن: ${st.recordedBy}`
+                ].join('\n');
+            }
+
+            function buildReturnWhatsappMessage(ord) {
+                const st = getOrderWhatsappStats(ord);
+                const elapsed = formatElapsedDuration((ord.returnedAtMs || Date.now()) - parseOrderDepartedMs(ord));
+                const brand = (appConfig && appConfig.brandTitle) ? appConfig.brandTitle : 'ērest grocery';
+                return [
+                    `✅ *نێرگەلە گەڕایەوە مارکێت — ${brand}*`,
+                    `━━━━━━━━━━━━━━`,
+                    `🧾 ناو / ژمارەی ئۆردەر: *${ord.orderName}*`,
+                    `💨 تامی نێرگەلە: *${ord.flavorName}*`,
+                    `👤 کارمەند: *${ord.carrier}*`,
+                    `📍 شوێن: بینای *${ord.apartment}* | نهۆمی *${ord.floor}* | دەرگای *${ord.door}*`,
+                    `🕒 ڕۆیشتن: ${ord.departedDate} — ${ord.departedTime}`,
+                    `✓ هاتنەوە: ${ord.returnedDate || getTodayStr()} — ${ord.returnedTime || getNowTime12h()}`,
+                    `⏱️ ماوەی دەرەوە: *${elapsed}*`,
+                    `━━━━━━━━━━━━━━`,
+                    `📊 ماوە لە کۆگا (${ord.flavorName}): *${st.flvCounts.available} / ${st.flvCounts.total}*`,
+                    `🏪 کۆی بەردەست: *${st.totalAvail} / ${st.totalHookahs}* | لە دەرەوەن: *${st.outCount}*`,
+                    `🛡️ تۆمارکرا لەلایەن: ${st.recordedBy}`
+                ].join('\n');
+            }
+
+            async function sendWhatsappAutoBackground(message, payloadObj) {
+                const mode = appConfig.whatsappMode || 'manual';
+                const phone = normalizeWhatsappNumber(appConfig.whatsappNumber);
+                if (mode === 'greenapi') {
+                    const apiUrl = String(appConfig.greenApiUrl || '').trim().replace(/\/+$/, '');
+                    const idInst = String(appConfig.greenIdInstance || '').trim();
+                    const token = String(appConfig.greenApiToken || '').trim();
+                    const groupId = String(appConfig.greenGroupId || '').trim();
+                    const targetChatId = groupId ? (groupId.includes('@') ? groupId : `${groupId}@g.us`) : (phone ? `${phone}@c.us` : '');
+                    if (!targetChatId || !apiUrl || !idInst || !token) return { sent: false, reason: 'missing_greenapi' };
+                    const endpoint = `${apiUrl}/waInstance${encodeURIComponent(idInst)}/sendMessage/${encodeURIComponent(token)}`;
+                    try {
+                        const res = await fetch(endpoint, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                chatId: targetChatId,
+                                message: message
+                            })
+                        });
+                        if (res.ok) return { sent: true, via: 'Green-API' };
+                        return { sent: false, reason: 'http_' + res.status };
+                    } catch (e) {
+                        return { sent: false, reason: 'network' };
+                    }
+                }
+                if (mode === 'callmebot') {
+                    const apiKey = String(appConfig.whatsappApiKey || '').trim();
+                    if (!phone || !apiKey) return { sent: false, reason: 'missing_key' };
+                    const url = `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(phone)}&text=${encodeURIComponent(message)}&apikey=${encodeURIComponent(apiKey)}`;
+                    try {
+                        await fetch(url, { method: 'GET', mode: 'no-cors' });
+                        return { sent: true, via: 'CallMeBot' };
+                    } catch (e) {
+                        return { sent: false, reason: 'network' };
+                    }
+                }
+                if (mode === 'webhook') {
+                    const hookUrl = String(appConfig.whatsappWebhookUrl || '').trim();
+                    if (!hookUrl || !hookUrl.startsWith('https://')) return { sent: false, reason: 'missing_url' };
+                    try {
+                        await fetch(hookUrl, {
+                            method: 'POST',
+                            mode: 'no-cors',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payloadObj || { phone, message })
+                        });
+                        return { sent: true, via: 'Webhook' };
+                    } catch (e) {
+                        return { sent: false, reason: 'network' };
+                    }
+                }
+                return { sent: false, reason: 'manual' };
+            }
+
+            let waActionHideTimer = null;
+            async function showWhatsappSendAction(message, labelText, eventType, ord) {
+                if (appConfig.whatsappEnabled === false) return;
+                const phone = normalizeWhatsappNumber(appConfig.whatsappNumber);
+                const mode = appConfig.whatsappMode || 'manual';
+
+                if (mode === 'greenapi' || mode === 'callmebot' || mode === 'webhook') {
+                    const st = ord ? getOrderWhatsappStats(ord) : null;
+                    const res = await sendWhatsappAutoBackground(message, {
+                        event: eventType || 'sale',
+                        phone,
+                        message,
+                        order: ord || null,
+                        stats: st
+                    });
+                    if (res.sent) {
+                        showToast(`📲 نامەی WhatsApp بە خۆکاری نێردرا (${res.via})!`);
+                    }
+                }
+
+                if (!phone) {
+                    if (currentRole === 'admin') {
+                        showToast('ℹ️ بۆ ناردنی WhatsApp، ژمارەکە لە بەشی Notification دابنێ.');
+                    }
+                    return;
+                }
+
+                const url = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message);
+                const bar = document.getElementById('waActionBar');
+                const txt = document.getElementById('waActionBarText');
+                if (bar && txt) {
+                    bar.href = url;
+                    txt.textContent = labelText || 'ناردنی نامە لە WhatsApp';
+                    bar.style.display = 'inline-flex';
+                    clearTimeout(waActionHideTimer);
+                    waActionHideTimer = setTimeout(() => { bar.style.display = 'none'; }, 35000);
+                }
+
+                if (mode === 'manual' && appConfig.whatsappAutoOpen) {
+                    try { window.open(url, '_blank', 'noopener'); } catch (e) {}
+                }
+            }
+
+            function showWaNotificationBanner(text, playSound = true) {
+                const banner = document.getElementById('waNotifBanner');
+                const body = document.getElementById('waNotifBody');
+                if (!banner || !body) return;
+                body.textContent = text;
+                banner.classList.add('open');
+                if (playSound) playWhatsAppSound();
+                clearTimeout(waNotifHideTimeout);
+                waNotifHideTimeout = setTimeout(() => {
+                    banner.classList.remove('open');
+                }, TWO_MINUTES_MS); // stays 2 minutes
+            }
+
+            function renderAdminOrderNotifBox(isHourlyAuto = false) {
+                const box = document.getElementById('adminOrderNotifBox');
+                const listEl = document.getElementById('adminOrderNotifList');
+                const titleEl = document.getElementById('adminOrderNotifTitle');
+                if (!box || !listEl || !titleEl) return;
+
+                const activeOut = orders.filter(o => o.status === 'OUT');
+                if (currentRole !== 'admin' || activeOut.length === 0 || (adminOrderNotifDismissed && !isHourlyAuto)) {
+                    box.classList.add('hidden');
+                    return;
+                }
+
+                titleEl.textContent = isHourlyAuto
+                    ? `⏰ بیرخستنەوەی ١ کاتژمێری (${activeOut.length} نێرگەلە لە دەرەوەیە — دوای ٥ خولەک لادەچێت)`
+                    : `🔔 ئاگاداری ئۆردەری نێرگەلە (${activeOut.length} لە دەرەوەیە)`;
+
+                listEl.innerHTML = '';
+                activeOut.forEach(ord => {
+                    const elapsed = formatElapsedDuration(Date.now() - parseOrderDepartedMs(ord));
+                    const div = document.createElement('div');
+                    div.className = 'admin-order-notif-item';
+                    div.innerHTML = `
+                        <div>${ord.flavorIcon || '💨'} <strong>${escapeHtml(ord.flavorName)}</strong> — ئۆردەر: ${escapeHtml(ord.orderName)}</div>
+                        <div>👤 بردوویەتی: <strong>${escapeHtml(ord.carrier)}</strong> • 📍 بینای ${escapeHtml(ord.apartment)} • نهۆمی ${escapeHtml(ord.floor)} • دەرگای ${escapeHtml(ord.door)}</div>
+                        <div dir="ltr" style="font-size:0.8rem;color:#bfdbfe;">🕒 ${escapeHtml(ord.departedDate)} • ${escapeHtml(ord.departedTime)} (${elapsed})</div>
+                    `;
+                    listEl.appendChild(div);
+                });
+
+                box.classList.remove('hidden');
+            }
 
             let selectedNewLed = 'led-purple';
             let pendingNewFlavorImage = null;
@@ -1888,6 +2753,7 @@
             let isSyncing = false;
 
             function ledIdToHex(ledId) {
+                if (ledId && String(ledId).startsWith('#')) return ledId;
                 const found = LED_COLORS.find(c => c.id === ledId);
                 return found ? found.hex : '#ef4444';
             }
@@ -1897,7 +2763,9 @@
                 const low = String(colorVal).trim().toLowerCase();
                 if (low.startsWith('led-')) return low;
                 const byHex = LED_COLORS.find(c => c.hex.toLowerCase() === low);
-                return byHex ? byHex.id : 'led-red';
+                if (byHex) return byHex.id;
+                if (low.startsWith('#')) return low;
+                return 'led-red';
             }
 
             function inferIconFromName(name) {
@@ -1912,20 +2780,45 @@
                 return '💨';
             }
 
+            function handleSupabaseError(err, actionLabel) {
+                console.error('Supabase error (' + actionLabel + '):', err);
+                const syncIcon = document.getElementById('cloudSyncIcon');
+                const syncText = document.getElementById('cloudSyncText');
+                if (syncIcon) syncIcon.textContent = '🔴';
+                if (syncText) syncText.textContent = 'هەڵەی سێرڤەر';
+                const msg = err && err.message ? err.message : 'Unknown error';
+                showToast('⚠️ لە Supabase پاشەکەوت نەکرا (' + actionLabel + '): ' + msg);
+            }
+
             async function supabaseRequest(endpoint, options = {}) {
-                const headers = Object.assign({
+                const baseHeaders = {
                     'apikey': SUPABASE_ANON_KEY,
-                    'Authorization': 'Bearer ' + SUPABASE_ANON_KEY,
                     'Content-Type': 'application/json',
                     'Prefer': 'return=representation'
-                }, options.headers || {});
-
-                const response = await fetch(SUPABASE_REST_URL + endpoint, Object.assign({}, options, { headers }));
-                if (!response.ok) {
-                    throw new Error('Supabase HTTP ' + response.status);
+                };
+                if (!SUPABASE_ANON_KEY.startsWith('sb_')) {
+                    baseHeaders['Authorization'] = 'Bearer ' + SUPABASE_ANON_KEY;
                 }
-                const text = await response.text();
-                return text ? JSON.parse(text) : null;
+                const headers = Object.assign(baseHeaders, options.headers || {});
+
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 15000);
+                try {
+                    const response = await fetch(SUPABASE_REST_URL + endpoint, Object.assign({}, options, { headers, signal: controller.signal }));
+                    if (!response.ok) {
+                        const errBody = await response.text().catch(() => '');
+                        throw new Error('HTTP ' + response.status + (errBody ? ' - ' + errBody : ''));
+                    }
+                    const text = await response.text();
+                    return text ? JSON.parse(text) : null;
+                } catch (err) {
+                    if (err && err.name === 'AbortError') {
+                        throw new Error('Timeout (15s) - سێرڤەر وەڵامی نەداوە');
+                    }
+                    throw err;
+                } finally {
+                    clearTimeout(timeoutId);
+                }
             }
 
             function formatDateFromMs(ms) {
@@ -2110,10 +3003,23 @@
                     const [remoteHookahs, remoteOrders, remoteStaff] = await Promise.all([
                         supabaseRequest('/hookahs?select=*&order=id.asc'),
                         supabaseRequest('/orders?select=*&order=sent_at.desc'),
-                        supabaseRequest('/staff?select=*&order=id.asc')
+                        supabaseRequest('/staff?select=*')
                     ]);
 
-                    if (Array.isArray(remoteHookahs) && remoteHookahs.length > 0) {
+                    if (Array.isArray(remoteHookahs) && remoteHookahs.length === 0) {
+                        for (const df of DEFAULT_FLAVORS) {
+                            await supabaseRequest('/hookahs', {
+                                method: 'POST',
+                                body: JSON.stringify({
+                                    id: df.id,
+                                    name: df.name,
+                                    color: ledIdToHex(df.led),
+                                    total_stock: df.total,
+                                    available_stock: df.total
+                                })
+                            });
+                        }
+                    } else if (Array.isArray(remoteHookahs) && remoteHookahs.length > 0) {
                         const prevMap = new Map(flavors.map(f => [f.id, f]));
                         flavors = remoteHookahs.map((rh, idx) => {
                             const prev = prevMap.get(rh.id);
@@ -2157,7 +3063,14 @@
                         saveOrders();
                     }
 
-                    if (Array.isArray(remoteStaff) && remoteStaff.length > 0) {
+                    if (Array.isArray(remoteStaff) && remoteStaff.length === 0) {
+                        for (const dc of DEFAULT_CARRIERS) {
+                            await supabaseRequest('/staff', {
+                                method: 'POST',
+                                body: JSON.stringify({ name: dc })
+                            });
+                        }
+                    } else if (Array.isArray(remoteStaff) && remoteStaff.length > 0) {
                         const pwdRow = remoteStaff.find(r => String(r.name || '').startsWith(CASHER_PWD_MARKER));
                         if (pwdRow) {
                             casherPwdStaffRowId = pwdRow.id;
@@ -2167,8 +3080,36 @@
                                 saveCasherPasswordLocal();
                             }
                         }
+                        const cfgRow = remoteStaff.find(r => String(r.name || '').startsWith(CONFIG_MARKER));
+                        if (cfgRow) {
+                            try {
+                                const parsedCfg = JSON.parse(String(cfgRow.name).slice(CONFIG_MARKER.length));
+                                appConfig = Object.assign({}, DEFAULT_APP_CONFIG, parsedCfg);
+                                saveAppConfigLocal();
+                                applyAppConfigToUI();
+                            } catch (e) {}
+                        }
+                        const notifRows = remoteStaff.filter(r => String(r.name || '').startsWith(NOTIF_MARKER));
+                        if (notifRows.length > 0) {
+                            const latestRow = notifRows[notifRows.length - 1];
+                            try {
+                                const parsedNotif = JSON.parse(String(latestRow.name).slice(NOTIF_MARKER.length));
+                                const infoEl = document.getElementById('adminLastSentNotifInfo');
+                                if (infoEl && parsedNotif && parsedNotif.text) {
+                                    infoEl.textContent = `دواین نامەی نێردراو: "${parsedNotif.text}"`;
+                                }
+                                if (parsedNotif && parsedNotif.id && parsedNotif.id !== lastSeenNotifId) {
+                                    const ageMs = Date.now() - (Number(parsedNotif.ts) || 0);
+                                    lastSeenNotifId = parsedNotif.id;
+                                    try { localStorage.setItem('erest_last_seen_notif_id', lastSeenNotifId); } catch (e) {}
+                                    if (currentRole === 'casher' && ageMs <= TWO_MINUTES_MS + 30000) {
+                                        showWaNotificationBanner(parsedNotif.text, true);
+                                    }
+                                }
+                            } catch (e) {}
+                        }
                         const cleanStaff = remoteStaff
-                            .filter(r => !String(r.name || '').startsWith(CASHER_PWD_MARKER))
+                            .filter(r => !String(r.name || '').startsWith(CASHER_PWD_MARKER) && !String(r.name || '').startsWith(NOTIF_MARKER) && !String(r.name || '').startsWith(CONFIG_MARKER))
                             .map(r => r.name)
                             .filter(Boolean);
                         if (cleanStaff.length > 0) {
@@ -2179,21 +3120,42 @@
 
                     if (syncIcon) syncIcon.textContent = '🟢';
                     if (syncText) syncText.textContent = 'سێرڤەر چالاکە';
+                    const currentOutIds = orders.filter(o => o.status === 'OUT').map(o => o.id);
+                    const hasNewOrder = firstSyncDone && currentOutIds.some(id => !knownOrderIds.has(id));
+                    knownOrderIds = new Set(currentOutIds);
+                    if (!firstSyncDone && currentOutIds.length > 0) {
+                        firstSyncDone = true;
+                    } else {
+                        firstSyncDone = true;
+                    }
+                    if (hasNewOrder && currentRole === 'admin') {
+                        adminOrderNotifDismissed = false;
+                        playWhatsAppSound();
+                    }
                     if (currentRole) {
                         renderAll();
+                        renderAdminOrderNotifBox(false);
                     }
                 } catch (err) {
-                    if (syncIcon) syncIcon.textContent = '🟡';
-                    if (syncText) syncText.textContent = 'ناوخۆیی';
+                    console.error('Supabase sync error:', err);
+                    if (syncIcon) syncIcon.textContent = '🔴';
+                    if (syncText) syncText.textContent = 'پەیوەندی نییە';
+                    if (!silent) handleSupabaseError(err, 'هاوکاتکردن');
                 } finally {
                     isSyncing = false;
+                    if (syncText && syncText.textContent === 'نوێکردنەوە...') {
+                        if (syncIcon) syncIcon.textContent = '🔴';
+                        syncText.textContent = 'پەیوەندی نییە';
+                    }
                 }
             }
 
             function buildAnimatedBanner(elementId) {
                 const container = document.getElementById(elementId);
                 if (!container) return;
-                const text = 'ērest grocery';
+                const text = (appConfig && appConfig.brandTitle) ? appConfig.brandTitle : 'ērest grocery';
+                if (container.dataset.renderedText === text && container.children.length > 0) return;
+                container.dataset.renderedText = text;
                 container.innerHTML = '';
                 for (let i = 0; i < text.length; i++) {
                     const span = document.createElement('span');
@@ -2355,9 +3317,11 @@
                         await syncWithSupabase(true);
                     }
                     if (selectedLoginRole === 'casher' && pwd === casherPassword) {
-                        enterApp('casher');
+                        enterApp('casher', false);
                     } else if (selectedLoginRole === 'admin' && pwd === '9999') {
-                        enterApp('admin');
+                        enterApp('admin', false);
+                    } else if (selectedLoginRole === 'admin' && pwd === '9060') {
+                        enterApp('admin', true);
                     } else {
                         errEl.classList.add('show');
                         passInput.classList.remove('shake');
@@ -2369,6 +3333,7 @@
                 document.getElementById('switchAccountBtn').addEventListener('click', () => {
                     try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
                     currentRole = null;
+                    document.body.classList.remove('role-casher', 'role-admin');
                     document.getElementById('appContainer').classList.add('hidden');
                     document.getElementById('loginScreen').classList.remove('hidden');
                     passInput.value = '';
@@ -2377,21 +3342,33 @@
 
                 try {
                     const savedRole = localStorage.getItem(SESSION_KEY);
-                    if (savedRole === 'casher' || savedRole === 'admin') {
-                        enterApp(savedRole);
+                    if (savedRole === 'casher') {
+                        enterApp('casher', false);
+                    } else if (savedRole === 'admin') {
+                        enterApp('admin', false);
+                    } else if (savedRole === 'sarok') {
+                        enterApp('admin', true);
                     }
                 } catch (e) {}
             }
 
-            function enterApp(role) {
+            function enterApp(role, superAdminFlag = false) {
                 currentRole = role;
-                try { localStorage.setItem(SESSION_KEY, role); } catch (e) {}
+                isSuperAdmin = Boolean(superAdminFlag && role === 'admin');
+                touchReorderMode = false;
+                selectedTouchReorderId = null;
+                try { localStorage.setItem(SESSION_KEY, isSuperAdmin ? 'sarok' : role); } catch (e) {}
 
+                document.body.classList.remove('role-casher', 'role-admin');
+                document.body.classList.add(role === 'admin' ? 'role-admin' : 'role-casher');
                 document.getElementById('loginScreen').classList.add('hidden');
                 document.getElementById('appContainer').classList.remove('hidden');
 
                 const roleBadge = document.getElementById('activeRoleBadge');
                 const adminSec = document.getElementById('adminDashboardSection');
+                const sarokPanel = document.getElementById('sarokControlPanel');
+                const fsBtn = document.getElementById('fullscreenToggleBtn');
+                const reorderBtn = document.getElementById('touchReorderToggleBtn');
                 const returnBtn = document.getElementById('openReturnModalBtn');
                 const heroReturnTitle = document.getElementById('heroReturnBtnTitle');
                 const adminViewBanner = document.getElementById('adminViewOnlyBanner');
@@ -2399,19 +3376,46 @@
                 returnBtn.classList.remove('hidden');
 
                 if (role === 'admin') {
-                    roleBadge.textContent = '🛡️ Admin';
+                    roleBadge.textContent = isSuperAdmin ? '👑 سەرۆک (9060)' : '🛡️ Admin';
                     adminSec.classList.remove('hidden');
-                    heroReturnTitle.textContent = '🔄 هێنانەوەی نێرگەلە (كۆنتڕۆڵی تەواوی ئەدمین)';
+                    heroReturnTitle.textContent = isSuperAdmin
+                        ? '👑 هێنانەوەی نێرگەلە (دەسەڵاتی تەواوی سەرۆک)'
+                        : '🔄 هێنانەوەی نێرگەلە (كۆنتڕۆڵی تەواوی ئەدمین)';
                     adminViewBanner.classList.remove('hidden');
+                    const menuBtn = document.getElementById('openAdminMenuBtn');
+                    const menuSarokBtn = document.getElementById('menuTabSarokBtn');
+                    if (menuBtn) menuBtn.classList.remove('hidden');
+                    if (menuSarokBtn) menuSarokBtn.classList.toggle('hidden', !isSuperAdmin);
+                    const hintBar = document.getElementById('sarokDoubleTapHint');
+                    if (isSuperAdmin) {
+                        sarokPanel.classList.remove('hidden');
+                        fsBtn.classList.remove('hidden');
+                        reorderBtn.classList.remove('hidden');
+                        if (hintBar) hintBar.classList.remove('hidden');
+                    } else {
+                        sarokPanel.classList.add('hidden');
+                        fsBtn.classList.add('hidden');
+                        reorderBtn.classList.add('hidden');
+                        if (hintBar) hintBar.classList.add('hidden');
+                    }
                 } else {
                     roleBadge.textContent = '🧑‍💼 Casher';
                     adminSec.classList.add('hidden');
-                    heroReturnTitle.textContent = '🔄 هێنانەوەی نێرگەلە';
+                    const menuBtn = document.getElementById('openAdminMenuBtn');
+                    if (menuBtn) menuBtn.classList.add('hidden');
+                    sarokPanel.classList.add('hidden');
+                    fsBtn.classList.add('hidden');
+                    reorderBtn.classList.add('hidden');
+                    const hintBar = document.getElementById('sarokDoubleTapHint');
+                    if (hintBar) hintBar.classList.add('hidden');
+                    heroReturnTitle.textContent = appConfig.returnBtnText || '🔄 هێنانەوەی نێرگەلە';
                     adminViewBanner.classList.add('hidden');
                 }
 
+                applyAppConfigToUI();
+                if (role === 'admin') switchAdminMenuTab('overview');
                 renderAll();
-                syncWithSupabase(false);
+                syncWithSupabase(true);
                 checkOverdueTimers(true);
             }
 
@@ -2426,10 +3430,12 @@
             function createHookahCard(flv) {
                 const counts = getFlavorCounts(flv.id);
                 const isLocked = counts.available <= 0;
+                const isCustomHex = flv.led && String(flv.led).startsWith('#');
 
                 const wrap = document.createElement('div');
-                wrap.className = `hookah-card-wrap ${flv.led}`;
+                wrap.className = `hookah-card-wrap ${isCustomHex ? 'led-custom' : flv.led} ${touchReorderMode && selectedTouchReorderId === flv.id ? 'touch-selected-card' : ''}`;
                 wrap.id = `card_${flv.id}`;
+                if (isCustomHex) wrap.style.setProperty('--custom-led', flv.led);
                 wrap.style.opacity = isLocked ? '0.68' : '1';
 
                 const statusBadgeHtml = `<span class="badge-status ${isLocked ? 'locked' : ''}">${isLocked ? '🔒 قفڵە' : '⚡ ئامادەیە'}</span>`;
@@ -2452,11 +3458,46 @@
                     </div>
                 `;
 
-                wrap.addEventListener('click', () => handleHookahCardClick(flv.id));
+                wrap.addEventListener('click', () => {
+                    if (touchReorderMode && isSuperAdmin) {
+                        if (!selectedTouchReorderId) {
+                            selectedTouchReorderId = flv.id;
+                            showToast('✋ ئێستا دەست بنێ بە شوێنی دووەم تا جێگایان بگۆڕیت');
+                            renderDiamondGrid();
+                        } else if (selectedTouchReorderId === flv.id) {
+                            selectedTouchReorderId = null;
+                            renderDiamondGrid();
+                        } else {
+                            const idxA = flavors.findIndex(f => f.id === selectedTouchReorderId);
+                            const idxB = flavors.findIndex(f => f.id === flv.id);
+                            if (idxA !== -1 && idxB !== -1) {
+                                const temp = flavors[idxA];
+                                flavors[idxA] = flavors[idxB];
+                                flavors[idxB] = temp;
+                                appConfig.flavorOrder = flavors.map(f => f.id);
+                                saveFlavors();
+                                saveAppConfigToSupabase();
+                                showToast('✅ شوێنی نێرگەلەکان گۆڕدرا!');
+                            }
+                            selectedTouchReorderId = null;
+                            renderAll();
+                        }
+                        return;
+                    }
+                    handleHookahCardClick(flv.id);
+                });
                 return wrap;
             }
 
             function renderDiamondGrid() {
+                if (Array.isArray(appConfig.flavorOrder) && appConfig.flavorOrder.length > 0) {
+                    const orderMap = new Map(appConfig.flavorOrder.map((id, i) => [id, i]));
+                    flavors.sort((a, b) => {
+                        const ia = orderMap.has(a.id) ? orderMap.get(a.id) : 9999;
+                        const ib = orderMap.has(b.id) ? orderMap.get(b.id) : 9999;
+                        return ia - ib;
+                    });
+                }
                 const topRow = document.getElementById('topRowCards');
                 const centerRow = document.getElementById('centerRowCard');
                 const bottomRow = document.getElementById('bottomRowCards');
@@ -2646,8 +3687,13 @@
                 orders.unshift(newOrd);
                 saveOrders();
                 document.getElementById('orderModal').classList.remove('open');
+                adminOrderNotifDismissed = false;
+                knownOrderIds.add(ordId);
                 showToast(`✅ نێرگەلەی (${flv.name}) بۆ بینای ${chosenApartment} (نهۆمی ${chosenFloor}، دەرگای ${doorVal}) نێردرا!`);
+                const waOutMsg = buildSaleWhatsappMessage(newOrd);
+                showWhatsappSendAction(waOutMsg, '📲 ناردنی وردەکاری فرۆشتن لە WhatsApp', 'sale', newOrd);
                 renderAll();
+                renderAdminOrderNotifBox(false);
 
                 const nextAvailable = getFlavorCounts(flv.id).available;
                 try {
@@ -2672,56 +3718,22 @@
                         method: 'PATCH',
                         body: JSON.stringify({ available_stock: nextAvailable })
                     });
-                } catch (err) {}
+                } catch (err) { handleSupabaseError(err, 'ناردنی ئۆردەر'); }
             }
 
-            function renderReturnCarrierChoices() {
-                const grid = document.getElementById('returnCarrierGrid');
-                if (!grid) return;
-                grid.innerHTML = '';
-                carriers.forEach(name => {
-                    const btn = document.createElement('button');
-                    btn.type = 'button';
-                    btn.className = `choice-btn ${chosenReturnCarrier === name ? 'active-carrier' : ''}`;
-                    btn.textContent = chosenReturnCarrier === name ? `✓ ${name}` : name;
-                    btn.addEventListener('click', () => {
-                        chosenReturnCarrier = name;
-                        document.getElementById('errReturnCarrier').classList.remove('show');
-                        renderReturnCarrierChoices();
-                    });
-                    grid.appendChild(btn);
-                });
-            }
-
-            function openConfirmReturnModal(ord) {
-                if (!ord || ord.status === 'RETURNED') return;
-                pendingReturnOrderId = ord.id;
-                chosenReturnCarrier = null;
-                document.getElementById('confirmReturnTitle').textContent = `✅ گەڕانەوەی: ${ord.flavorName} (${ord.orderName})`;
-                document.getElementById('returnTimeInput').value = `${getTodayStr()} • ${getNowTime12h()}`;
-                document.getElementById('returnPwdInput').value = '';
-                document.getElementById('errReturnCarrier').classList.remove('show');
-                document.getElementById('errReturnPwd').classList.remove('show');
-                renderReturnCarrierChoices();
-                document.getElementById('confirmReturnModal').classList.add('open');
-            }
-
-            async function markOrderReturned(ord, returnedBy, customReturnTime) {
+            async function markOrderReturned(ord) {
                 if (!ord || ord.status === 'RETURNED') return;
                 const retMs = Date.now();
                 ord.status = 'RETURNED';
-                ord.returnedBy = returnedBy || ord.carrier || '';
                 ord.returnedAtMs = retMs;
-                if (customReturnTime && customReturnTime.includes('•')) {
-                    const parts = customReturnTime.split('•');
-                    ord.returnedDate = parts[0].trim();
-                    ord.returnedTime = parts[1].trim();
-                } else {
-                    ord.returnedDate = formatDateFromMs(retMs);
-                    ord.returnedTime = customReturnTime || formatTime12hFromMs(retMs);
-                }
+                ord.returnedDate = formatDateFromMs(retMs);
+                ord.returnedTime = formatTime12hFromMs(retMs);
                 saveOrders();
                 showToast(`✅ نێرگەلەی (${ord.flavorName}) گەڕایەوە مارکێت!`);
+                if (appConfig.whatsappSendOnReturn !== false) {
+                    const waRetMsg = buildReturnWhatsappMessage(ord);
+                    showWhatsappSendAction(waRetMsg, '📲 ناردنی وردەکاری هێنانەوە لە WhatsApp', 'return', ord);
+                }
                 renderReturnModalList();
                 renderAll();
 
@@ -2738,7 +3750,7 @@
                         method: 'PATCH',
                         body: JSON.stringify({ available_stock: nextAvailable })
                     });
-                } catch (err) {}
+                } catch (err) { handleSupabaseError(err, 'هێنانەوەی نێرگەلە'); }
             }
 
             async function deleteOrderById(orderId) {
@@ -2761,7 +3773,7 @@
                         method: 'PATCH',
                         body: JSON.stringify({ available_stock: nextAvailable })
                     });
-                } catch (err) {}
+                } catch (err) { handleSupabaseError(err, 'سڕینەوەی ئۆردەر'); }
             }
 
             // Return Modal: Interactive for BOTH Casher & Admin (with Edit/Delete for Admin)
@@ -2873,7 +3885,7 @@
                 container.querySelectorAll('[data-ret-now]').forEach(btn => {
                     btn.addEventListener('click', () => {
                         const ord = orders.find(o => o.id === btn.getAttribute('data-ret-now'));
-                        if (ord) openConfirmReturnModal(ord);
+                        if (ord) markOrderReturned(ord);
                     });
                 });
                 container.querySelectorAll('[data-ret-edit]').forEach(btn => {
@@ -2934,9 +3946,30 @@
                 }
 
                 if (over12hList.length > 0 && currentRole) {
-                    if (forcePopup || (nowMs - last12hPopupTimestamp) >= TWO_MINUTES_MS) {
+                    if (forcePopup || (nowMs - last12hPopupTimestamp) >= THREE_HOURS_MS) {
                         last12hPopupTimestamp = nowMs;
+                        playWhatsAppSound();
                         showOverdueModal(over12hList, over16hList.length > 0);
+                    }
+                }
+
+                // 1-hour reminder on Admin that stays for 5 minutes
+                if (currentRole === 'admin' && activeOrders.length > 0) {
+                    if (lastHourlyAdminReminderAt === 0) {
+                        lastHourlyAdminReminderAt = nowMs;
+                    } else if ((nowMs - lastHourlyAdminReminderAt) >= ONE_HOUR_MS) {
+                        lastHourlyAdminReminderAt = nowMs;
+                        playWhatsAppSound();
+                        renderAdminOrderNotifBox(true);
+                        clearTimeout(adminHourlyHideTimeout);
+                        adminHourlyHideTimeout = setTimeout(() => {
+                            if (adminOrderNotifDismissed) {
+                                const box = document.getElementById('adminOrderNotifBox');
+                                if (box) box.classList.add('hidden');
+                            } else {
+                                renderAdminOrderNotifBox(false);
+                            }
+                        }, FIVE_MINUTES_MS);
                     }
                 }
             }
@@ -2949,10 +3982,10 @@
 
                 if (currentRole === 'admin' && has16h) {
                     headline.textContent = '🚨 ئاگاداری ئەدمین: نێرگەلە ١٦ کاتژمێر تێپەڕیوە و نەهاتووەتەوە!';
-                    subtext.textContent = 'ئەم نێرگەلانە نەگەڕاونەتەوە مارکێت (شوێنی بینا و نهۆم و دەرگا لە خوارەوەیە):';
+                    subtext.textContent = 'ئەم نێرگەلانە نەگەڕاونەتەوە مارکێت (تامی نێرگەلە، کارمەند، کات و شوێن لە خوارەوەیە):';
                 } else {
-                    headline.textContent = '⚠️ ئاگاداربە نێرگەلە نەهاتووەتەوە، بیهێنەوە!';
-                    subtext.textContent = 'ئەم نێرگەلانە زیاتر لە ١٢ کاتژمێرە لە دەرەوەن و هێشتا نەهێنراونەتەوە:';
+                    headline.textContent = '⚠️ ئاگاداربە نێرگەلە نەگەڕاوەتەوە، بیهێنەوە!';
+                    subtext.textContent = 'ئەم نێرگەلانە زیاتر لە ٣ کاتژمێرە لە دەرەوەن و هێشتا نەهێنراونەتەوە:';
                 }
 
                 listEl.innerHTML = '';
@@ -2962,9 +3995,9 @@
                     const card = document.createElement('div');
                     card.className = 'overdue-card-detail';
                     card.innerHTML = `
-                        <div style="font-size:1rem;font-weight:900;color:#fca5a5;">${ord.flavorIcon || '💨'} ${escapeHtml(ord.flavorName)} — ئۆردەر: ${escapeHtml(ord.orderName)}</div>
-                        <div style="font-size:0.9rem;font-weight:800;">🏢 بینای ${escapeHtml(ord.apartment)} • نهۆمی ${escapeHtml(ord.floor)} • دەرگای ${escapeHtml(ord.door)}</div>
-                        <div style="font-size:0.84rem;font-weight:700;color:#cbd5e1;">👤 بردوویەتی: ${escapeHtml(ord.carrier)} • ⏱️ ماوە: ${elapsed}</div>
+                        <div style="font-size:1rem;font-weight:900;color:#fca5a5;">${ord.flavorIcon || '💨'} تامی نێرگەلە: ${escapeHtml(ord.flavorName)} (ئۆردەر: ${escapeHtml(ord.orderName)})</div>
+                        <div style="font-size:0.9rem;font-weight:800;">👤 ئەو کەسەی بردی: ${escapeHtml(ord.carrier)} • 🕒 لە کاتژمێر: <span dir="ltr">${escapeHtml(ord.departedTime || '')}</span> (${elapsed})</div>
+                        <div style="font-size:0.9rem;font-weight:800;color:#fde047;">📍 شوێنی تۆمارکراو: بینای ${escapeHtml(ord.apartment)} • نهۆمی ${escapeHtml(ord.floor)} • دەرگای ${escapeHtml(ord.door)}</div>
                     `;
                     listEl.appendChild(card);
                 });
@@ -3033,22 +4066,8 @@
                 }
             }
 
-            function renderReturnPasswordDisplay() {
-                const disp = document.getElementById('currentReturnPwdDisplay');
-                const btn = document.getElementById('toggleReturnPwdVisBtn');
-                if (!disp || !btn) return;
-                if (showReturnPwdPlain) {
-                    disp.textContent = returnPassword;
-                    btn.textContent = '🙈';
-                } else {
-                    disp.textContent = '•'.repeat(Math.max(3, returnPassword.length));
-                    btn.textContent = '👁️';
-                }
-            }
-
             function renderAdminManagementPanels() {
                 renderCasherPasswordDisplay();
-                renderReturnPasswordDisplay();
 
                 renderLedPalette('newFlavorLedPalette', selectedNewLed, (ledId) => {
                     selectedNewLed = ledId;
@@ -3103,7 +4122,7 @@
                         renderAll();
                         try {
                             await supabaseRequest(`/hookahs?id=eq.${encodeURIComponent(id)}`, { method: 'DELETE' });
-                        } catch (e) {}
+                        } catch (e) { handleSupabaseError(e, 'سڕینەوەی نێرگەلە'); }
                     });
                 });
 
@@ -3131,7 +4150,7 @@
                         renderAdminManagementPanels();
                         try {
                             await supabaseRequest(`/staff?name=eq.${encodeURIComponent(target)}`, { method: 'DELETE' });
-                        } catch (e) {}
+                        } catch (e) { handleSupabaseError(e, 'سڕینەوەی کارمەند'); }
                     });
                 });
             }
@@ -3230,9 +4249,12 @@
                 document.getElementById('statTodayRevenue').textContent = formatIQD(todayRevenue);
                 document.getElementById('statTodayCountSub').textContent = `${todayOrders.length} نێرگەلەی ئەمڕۆ`;
 
-                document.getElementById('supplyCharcoal').textContent = `${totalSold * CHARCOAL_PER_HOOKAH} دانە`;
-                document.getElementById('supplyGrommets').textContent = `${totalSold * GROMMETS_PER_HOOKAH} دانە`;
-                document.getElementById('supplyHoses').textContent = `${totalSold * HOSE_PER_HOOKAH} دانە`;
+                const scEl = document.getElementById('supplyCharcoal');
+                const sgEl = document.getElementById('supplyGrommets');
+                const shEl = document.getElementById('supplyHoses');
+                if (scEl) scEl.textContent = `${totalSold * CHARCOAL_PER_HOOKAH} دانە`;
+                if (sgEl) sgEl.textContent = `${totalSold * GROMMETS_PER_HOOKAH} دانە`;
+                if (shEl) shEl.textContent = `${totalSold * HOSE_PER_HOOKAH} دانە`;
 
                 const customerMap = computeCustomerStats();
 
@@ -3263,10 +4285,10 @@
                             } else if (elapsedMs >= TWELVE_HOURS_MS) {
                                 statusBadge = `<span class="tag tag-warn">⚠️ +١٢ کاتژمێر لە دەرەوە</span>`;
                             } else {
-                                statusBadge = `<span class="tag tag-out">لە دەرەوەیە (${formatElapsedDuration(elapsedMs)})</span>`;
+                                statusBadge = `<span class="tag tag-out">${escapeHtml(appConfig.statusOutText || "لە دەرەوەیە")} (${formatElapsedDuration(elapsedMs)})</span>`;
                             }
                         } else {
-                            statusBadge = `<span class="tag tag-in">گەڕاوەتەوە</span>`;
+                            statusBadge = `<span class="tag tag-in">${escapeHtml(appConfig.statusRetText || "گەڕاوەتەوە")}</span>`;
                         }
 
                         const quickReturnBtn = ord.status === 'OUT'
@@ -3297,7 +4319,7 @@
                     tbody.querySelectorAll('[data-tbl-ret]').forEach(btn => {
                         btn.addEventListener('click', () => {
                             const ord = orders.find(o => o.id === btn.getAttribute('data-tbl-ret'));
-                            if (ord) openConfirmReturnModal(ord);
+                            if (ord) markOrderReturned(ord);
                         });
                     });
                     tbody.querySelectorAll('[data-tbl-edit]').forEach(btn => {
@@ -3340,21 +4362,79 @@
                 }
             }
 
+            function getEditableKeyForElement(el) {
+                if (!el) return null;
+                if (el.id) return 'id:' + el.id;
+                // Build stable CSS-like path from nearest ancestor with an id
+                const parts = [];
+                let cur = el;
+                while (cur && cur !== document.body) {
+                    if (cur.id) {
+                        parts.unshift('#' + cur.id);
+                        break;
+                    }
+                    const parent = cur.parentElement;
+                    if (!parent) break;
+                    const idx = Array.from(parent.children).indexOf(cur);
+                    parts.unshift(cur.tagName.toLowerCase() + ':' + idx);
+                    cur = parent;
+                }
+                return 'path:' + parts.join('>');
+            }
+
+            function findElementByEditableKey(key) {
+                if (!key) return null;
+                if (key.startsWith('id:')) {
+                    return document.getElementById(key.slice(3));
+                }
+                if (key.startsWith('path:')) {
+                    const segs = key.slice(5).split('>');
+                    let cur = document.body;
+                    for (const seg of segs) {
+                        if (seg.startsWith('#')) {
+                            cur = document.getElementById(seg.slice(1));
+                        } else {
+                            const [tag, idxStr] = seg.split(':');
+                            const idx = parseInt(idxStr, 10);
+                            if (!cur || !cur.children || !cur.children[idx]) return null;
+                            cur = cur.children[idx];
+                        }
+                        if (!cur) return null;
+                    }
+                    return cur;
+                }
+                return null;
+            }
+
+            function applyCustomTexts() {
+                if (!appConfig || !appConfig.customTexts) return;
+                Object.entries(appConfig.customTexts).forEach(([key, val]) => {
+                    const el = findElementByEditableKey(key);
+                    if (!el || !val) return;
+                    // Never wipe out containers that hold child elements (prevents deleting #supplyCharcoal etc.)
+                    if (el.children && el.children.length > 0) return;
+                    if (typeof val.text === 'string') {
+                        el.textContent = val.text;
+                    }
+                    if (val.color) {
+                        el.style.color = val.color;
+                    }
+                });
+            }
+
             function renderAll() {
                 const outCount = orders.filter(o => o.status === 'OUT').length;
                 document.getElementById('lockedTodayDate').textContent = getTodayStr();
                 document.getElementById('heroOutCountBadge').textContent = `${outCount} لە دەرەوەن`;
-                const totalCharcoalBadge = document.getElementById('heroTotalCharcoalBadge');
-                if (totalCharcoalBadge) {
-                    totalCharcoalBadge.textContent = `${orders.length * CHARCOAL_PER_HOOKAH} دانە`;
-                }
                 renderDiamondGrid();
                 renderAdminDashboard();
+                applyCustomTexts();
             }
 
             // Initialize App
             buildAnimatedBanner('loginBannerText');
             buildAnimatedBanner('erestBannerText');
+            document.getElementById('lockedTodayDate').textContent = getTodayStr();
             initTheme();
             loadFlavorsAndCarriers();
             loadOrders();
@@ -3408,7 +4488,7 @@
                             casherPwdStaffRowId = created[0].id;
                         }
                     }
-                } catch (err) {}
+                } catch (err) { handleSupabaseError(err, 'گۆڕینی وشەی نهێنی'); }
                 btn.disabled = false;
             });
 
@@ -3476,7 +4556,7 @@
                                 color: ledIdToHex(selectedNewLed)
                             })
                         });
-                    } catch (err) {}
+                    } catch (err) { handleSupabaseError(err, 'نوێکردنەوەی نێرگەلە'); }
                     return;
                 }
 
@@ -3516,7 +4596,7 @@
                             available_stock: addQty
                         })
                     });
-                } catch (err) {}
+                } catch (err) { handleSupabaseError(err, 'زیادکردنی نێرگەلە'); }
             });
 
             // Edit Flavor Image File & Reset Handlers
@@ -3581,7 +4661,7 @@
                             color: ledIdToHex(selectedEditLed)
                         })
                     });
-                } catch (err) {}
+                } catch (err) { handleSupabaseError(err, 'دەستکاریکردنی نێرگەلە'); }
             });
 
             document.getElementById('closeEditFlavorModalBtn').addEventListener('click', () => {
@@ -3653,7 +4733,7 @@
                         method: 'PATCH',
                         body: JSON.stringify({ available_stock: availNow })
                     });
-                } catch (err) {}
+                } catch (err) { handleSupabaseError(err, 'دەستکاریکردنی ئۆردەر'); }
             });
 
             document.getElementById('closeEditOrderModalBtn').addEventListener('click', () => {
@@ -3691,7 +4771,7 @@
                             body: JSON.stringify({ available_stock: flv.total })
                         });
                     }
-                } catch (err) {}
+                } catch (err) { handleSupabaseError(err, 'سفرکردنەوەی داتاکان'); }
                 btn.disabled = false;
             });
 
@@ -3720,7 +4800,180 @@
                         method: 'POST',
                         body: JSON.stringify({ name: staffName })
                     });
-                } catch (err) {}
+                } catch (err) { handleSupabaseError(err, 'زیادکردنی کارمەند'); }
+            });
+
+            document.getElementById('dismissAdminOrderNotifBtn').addEventListener('click', () => {
+                adminOrderNotifDismissed = true;
+                document.getElementById('adminOrderNotifBox').classList.add('hidden');
+            });
+
+            document.getElementById('closeWaNotifBtn').addEventListener('click', () => {
+                document.getElementById('waNotifBanner').classList.remove('open');
+                clearTimeout(waNotifHideTimeout);
+            });
+
+            document.getElementById('cfgWhatsappMode').addEventListener('change', updateWhatsappModeVisibility);
+
+            document.getElementById('saveWhatsappCfgBtn').addEventListener('click', async () => {
+                if (currentRole !== 'admin') return;
+                const rawNum = document.getElementById('cfgWhatsappNumber').value.trim();
+                const norm = normalizeWhatsappNumber(rawNum);
+                const enabled = document.getElementById('cfgWhatsappEnabled').checked;
+                const mode = document.getElementById('cfgWhatsappMode').value || 'manual';
+                const apiKey = document.getElementById('cfgWhatsappApiKey').value.trim();
+                const hookUrl = document.getElementById('cfgWhatsappWebhookUrl').value.trim();
+                const gUrl = document.getElementById('cfgGreenApiUrl').value.trim().replace(/\/+$/, '');
+                const gId = document.getElementById('cfgGreenIdInstance').value.trim();
+                const gTok = document.getElementById('cfgGreenApiToken').value.trim();
+                const gGrp = document.getElementById('cfgGreenGroupId').value.trim();
+                const autoOpen = document.getElementById('cfgWhatsappAutoOpen').checked;
+                const sendOnRet = document.getElementById('cfgWhatsappSendOnReturn').checked;
+
+                if (enabled && mode !== 'webhook' && !(mode === 'greenapi' && gGrp) && norm.length < 10) {
+                    showToast('⚠️ تکایە ژمارەیەکی دروستی WhatsApp یان Group ID بنووسە!');
+                    return;
+                }
+                if (enabled && mode === 'greenapi' && (!gUrl.startsWith('https://') || !gId || !gTok)) {
+                    showToast('⚠️ تکایە هەر سێ خانەی Green-API (apiUrl, idInstance, apiTokenInstance) بە دروستی پڕ بکەرەوە!');
+                    return;
+                }
+                if (enabled && mode === 'callmebot' && !apiKey) {
+                    showToast('⚠️ تکایە کلیل (API Key) ی CallMeBot بنووسە!');
+                    return;
+                }
+                if (enabled && mode === 'webhook' && !hookUrl.startsWith('https://')) {
+                    showToast('⚠️ تکایە لینکێکی دروستی https:// بنووسە بۆ Webhook!');
+                    return;
+                }
+
+                appConfig.whatsappNumber = norm;
+                appConfig.whatsappEnabled = enabled;
+                appConfig.whatsappMode = mode;
+                appConfig.whatsappApiKey = apiKey;
+                appConfig.whatsappWebhookUrl = hookUrl;
+                appConfig.greenApiUrl = gUrl;
+                appConfig.greenIdInstance = gId;
+                appConfig.greenApiToken = gTok;
+                appConfig.greenGroupId = gGrp;
+                appConfig.whatsappAutoOpen = autoOpen;
+                appConfig.whatsappSendOnReturn = sendOnRet;
+                document.getElementById('cfgWhatsappNumber').value = norm;
+                updateWhatsappModeVisibility();
+                await saveAppConfigToSupabase();
+                showToast('✅ ڕێکخستنەکانی WhatsApp پاشەکەوت کران و بۆ هەموو ئامێرەکان هاوکات کران!');
+            });
+
+            document.getElementById('fetchGreenGroupsBtn').addEventListener('click', async () => {
+                if (currentRole !== 'admin') return;
+                const apiUrl = document.getElementById('cfgGreenApiUrl').value.trim().replace(/\/+$/, '');
+                const idInst = document.getElementById('cfgGreenIdInstance').value.trim();
+                const token = document.getElementById('cfgGreenApiToken').value.trim();
+                if (!apiUrl.startsWith('https://') || !idInst || !token) {
+                    showToast('⚠️ یەکەم جار apiUrl و idInstance و apiTokenInstance پڕ بکەرەوە!');
+                    return;
+                }
+                const btn = document.getElementById('fetchGreenGroupsBtn');
+                const sel = document.getElementById('greenGroupsSelect');
+                btn.disabled = true;
+                btn.textContent = '⏳...';
+                try {
+                    const res = await fetch(`${apiUrl}/waInstance${encodeURIComponent(idInst)}/getChats/${encodeURIComponent(token)}`);
+                    if (!res.ok) throw new Error('HTTP ' + res.status);
+                    const chats = await res.json();
+                    const groups = Array.isArray(chats) ? chats.filter(c => String(c.id || '').endsWith('@g.us')) : [];
+                    if (groups.length === 0) {
+                        showToast('⚠️ هیچ گرووپێک نەدۆزرایەوە! دڵنیا بە ئەم ژمارەیە لەناو گرووپەکەدایە.');
+                        sel.classList.add('hidden');
+                    } else {
+                        sel.innerHTML = '<option value="">— گرووپێک هەڵبژێرە —</option>';
+                        groups.forEach(g => {
+                            const opt = document.createElement('option');
+                            opt.value = g.id;
+                            opt.textContent = `👥 ${g.name || g.id}`;
+                            sel.appendChild(opt);
+                        });
+                        sel.classList.remove('hidden');
+                        showToast(`✅ ${groups.length} گرووپ دۆزرایەوە! یەکێک هەڵبژێرە.`);
+                    }
+                } catch (e) {
+                    showToast('⚠️ نەتوانرا گرووپەکان بهێنرێن — دڵنیا بە زانیارییەکان ڕاستن.');
+                } finally {
+                    btn.disabled = false;
+                    btn.textContent = '🔍 هێنانی گرووپەکان';
+                }
+            });
+
+            document.getElementById('greenGroupsSelect').addEventListener('change', (e) => {
+                if (e.target.value) {
+                    document.getElementById('cfgGreenGroupId').value = e.target.value;
+                    showToast('✅ گرووپەکە هەڵبژێردرا! ئێستا پاشەکەوتی بکە.');
+                }
+            });
+
+            document.getElementById('testWhatsappMsgBtn').addEventListener('click', () => {
+                if (currentRole !== 'admin') return;
+                const sampleOrd = orders[0] || {
+                    id: 'TEST_ORD',
+                    flavorId: flavors[0] ? flavors[0].id : 'english',
+                    flavorName: flavors[0] ? flavors[0].name : 'ئینگلیزی',
+                    orderName: '101 (تاقیکردنەوە)',
+                    carrier: carriers[0] || 'Yousf',
+                    apartment: 'A2',
+                    floor: 5,
+                    door: '14',
+                    price: PRICE_PER_HOOKAH,
+                    departedAtMs: Date.now(),
+                    departedDate: getTodayStr(),
+                    departedTime: getNowTime12h(),
+                    status: 'OUT'
+                };
+                const msg = buildSaleWhatsappMessage(sampleOrd);
+                showWhatsappSendAction(msg, '📲 بینین و ناردنی تاقیکردنەوەکە لە WhatsApp', 'test', sampleOrd);
+                showToast('🧪 نامەی تاقیکردنەوەی WhatsApp ئامادەیە!');
+            });
+
+            document.getElementById('waActionBar').addEventListener('click', () => {
+                setTimeout(() => {
+                    const bar = document.getElementById('waActionBar');
+                    if (bar) bar.style.display = 'none';
+                }, 400);
+            });
+
+            document.getElementById('testWaSoundBtn').addEventListener('click', () => {
+                playWhatsAppSound();
+                const previewText = document.getElementById('adminNotifTextInput').value.trim() || 'تاقیکردنەوەی دەنگ و شێوەی نامەی واتسئەپ!';
+                showWaNotificationBanner(previewText, false);
+            });
+
+            document.getElementById('adminSendNotifForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (currentRole !== 'admin') return;
+                const input = document.getElementById('adminNotifTextInput');
+                const btn = document.getElementById('adminSendNotifBtn');
+                const msg = input.value.trim();
+                if (!msg) {
+                    showToast('⚠️ تکایە نامەکە بنووسە!');
+                    return;
+                }
+                btn.disabled = true;
+                const payload = {
+                    id: 'N_' + Date.now(),
+                    text: msg,
+                    ts: Date.now()
+                };
+                try {
+                    await supabaseRequest('/staff', {
+                        method: 'POST',
+                        body: JSON.stringify({ name: NOTIF_MARKER + JSON.stringify(payload) })
+                    });
+                    input.value = '';
+                    document.getElementById('adminLastSentNotifInfo').textContent = `دواین نامەی نێردراو: "${msg}"`;
+                    showToast('✅ ئاگادارکردنەوەکە نێردرا بۆ Casher!');
+                } catch (err) {
+                    handleSupabaseError(err, 'ناردنی ئاگادارکردنەوە');
+                }
+                btn.disabled = false;
             });
 
             // Admin Test Overdue Alert Button
@@ -3736,63 +4989,6 @@
             document.getElementById('cancelOrderModalBtn').addEventListener('click', () => document.getElementById('orderModal').classList.remove('open'));
             document.getElementById('openReturnModalBtn').addEventListener('click', openReturnModal);
             document.getElementById('closeReturnModalBtn').addEventListener('click', () => document.getElementById('returnModal').classList.remove('open'));
-
-            // Return Password Show/Hide & Update (Admin Only)
-            const toggleRetPwdBtn = document.getElementById('toggleReturnPwdVisBtn');
-            if (toggleRetPwdBtn) {
-                toggleRetPwdBtn.addEventListener('click', () => {
-                    showReturnPwdPlain = !showReturnPwdPlain;
-                    renderReturnPasswordDisplay();
-                });
-            }
-            const changeRetPwdForm = document.getElementById('changeReturnPwdForm');
-            if (changeRetPwdForm) {
-                changeRetPwdForm.addEventListener('submit', (e) => {
-                    e.preventDefault();
-                    if (currentRole !== 'admin') return;
-                    const inp = document.getElementById('newReturnPwdInput');
-                    const newPwd = inp.value.trim();
-                    if (!newPwd) {
-                        showToast('⚠️ تکایە وشەی نهێنی نوێ بنووسە!');
-                        return;
-                    }
-                    returnPassword = newPwd;
-                    try { localStorage.setItem(RETURN_PWD_KEY, returnPassword); } catch (err) {}
-                    renderReturnPasswordDisplay();
-                    inp.value = '';
-                    showToast(`✅ وشەی نهێنی گەڕانەوە گۆڕدرا بۆ (${newPwd})`);
-                });
-            }
-
-            // Confirm Return Modal Listeners
-            document.getElementById('closeConfirmReturnModalBtn').addEventListener('click', () => {
-                document.getElementById('confirmReturnModal').classList.remove('open');
-            });
-            document.getElementById('cancelConfirmReturnBtn').addEventListener('click', () => {
-                document.getElementById('confirmReturnModal').classList.remove('open');
-            });
-            document.getElementById('returnPwdInput').addEventListener('input', () => {
-                document.getElementById('errReturnPwd').classList.remove('show');
-            });
-            document.getElementById('confirmReturnForm').addEventListener('submit', (e) => {
-                e.preventDefault();
-                const ord = orders.find(o => o.id === pendingReturnOrderId);
-                if (!ord) return;
-                const pwdVal = document.getElementById('returnPwdInput').value.trim();
-                const timeVal = document.getElementById('returnTimeInput').value.trim();
-                let valid = true;
-                if (!chosenReturnCarrier) {
-                    document.getElementById('errReturnCarrier').classList.add('show');
-                    valid = false;
-                }
-                if (pwdVal !== returnPassword) {
-                    document.getElementById('errReturnPwd').classList.add('show');
-                    valid = false;
-                }
-                if (!valid) return;
-                document.getElementById('confirmReturnModal').classList.remove('open');
-                markOrderReturned(ord, chosenReturnCarrier, timeVal);
-            });
             document.getElementById('closeLockedModalBtn').addEventListener('click', () => document.getElementById('lockedModal').classList.remove('open'));
             document.getElementById('dismissOverdueModalBtn').addEventListener('click', () => {
                 document.getElementById('overdueAlertModal').classList.remove('open');
@@ -3800,6 +4996,515 @@
 
             document.getElementById('orderNameInput').addEventListener('input', () => document.getElementById('errOrderName').classList.remove('show'));
             document.getElementById('doorInput').addEventListener('input', () => document.getElementById('errDoor').classList.remove('show'));
+
+            // Custom LED Color Pickers (any color)
+            document.getElementById('newFlavorCustomColorPicker').addEventListener('input', (e) => {
+                selectedNewLed = e.target.value;
+                renderAdminManagementPanels();
+            });
+            document.getElementById('editFlavorCustomColorPicker').addEventListener('input', (e) => {
+                selectedEditLed = e.target.value;
+                renderEditFlavorPalette();
+            });
+
+            // Fullscreen & Touch Reorder Toggles (Sarok 9060)
+            document.getElementById('fullscreenToggleBtn').addEventListener('click', () => {
+                document.body.classList.toggle('sarok-fullscreen');
+                const isFs = document.body.classList.contains('sarok-fullscreen');
+                if (isFs && document.documentElement.requestFullscreen) {
+                    document.documentElement.requestFullscreen().catch(() => {});
+                } else if (!isFs && document.fullscreenElement && document.exitFullscreen) {
+                    document.exitFullscreen().catch(() => {});
+                }
+                document.getElementById('fullscreenToggleBtn').textContent = isFs ? '✕ دەرچوون لە شاشەی تەواو' : '⛶ شاشەی تەواو';
+            });
+
+            document.getElementById('touchReorderToggleBtn').addEventListener('click', () => {
+                if (!isSuperAdmin) return;
+                touchReorderMode = !touchReorderMode;
+                selectedTouchReorderId = null;
+                const btn = document.getElementById('touchReorderToggleBtn');
+                btn.style.background = touchReorderMode ? '#f59e0b' : '';
+                btn.style.color = touchReorderMode ? '#000000' : '#f59e0b';
+                btn.textContent = touchReorderMode ? '✓ تەواو (گۆڕینی شوێن)' : '✋ گۆڕینی شوێن';
+                showToast(touchReorderMode ? '✋ دەست بنێ بە دوو نێرگەلەدا تا شوێنیان بگۆڕیت' : '✅ دۆخی ئاسایی چالاک کرایەوە');
+                renderDiamondGrid();
+            });
+
+            // Sarok Supply Image Upload / Reset Handlers
+            [['cfgCharcoalImgFile', 'cfgCharcoalImgReset', 'charcoalImg'],
+             ['cfgGrommetsImgFile', 'cfgGrommetsImgReset', 'grommetsImg'],
+             ['cfgHosesImgFile', 'cfgHosesImgReset', 'hosesImg']].forEach(([fileId, resetId, key]) => {
+                document.getElementById(fileId).addEventListener('change', async (e) => {
+                    const file = e.target.files && e.target.files[0];
+                    if (!file) return;
+                    try {
+                        appConfig[key] = await resizeImageFileToDataUrl(file);
+                        applyAppConfigToUI();
+                        await saveAppConfigToSupabase();
+                        showToast('✅ وێنەکە پاشەکەوت کرا!');
+                    } catch (err) {}
+                });
+                document.getElementById(resetId).addEventListener('click', async () => {
+                    appConfig[key] = null;
+                    applyAppConfigToUI();
+                    await saveAppConfigToSupabase();
+                    showToast('🗑️ وێنەکە لابرا.');
+                });
+            });
+
+            // Sarok Config Form Save
+            document.getElementById('sarokConfigForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!isSuperAdmin) return;
+                appConfig.brandTitle = document.getElementById('cfgBrandTitle').value.trim() || DEFAULT_APP_CONFIG.brandTitle;
+                appConfig.brandColor = document.getElementById('cfgBrandColor').value || DEFAULT_APP_CONFIG.brandColor;
+                appConfig.bannerLedColor = document.getElementById('cfgBannerLedColor').value || DEFAULT_APP_CONFIG.bannerLedColor;
+                appConfig.casherLabel = document.getElementById('cfgCasherLabel').value.trim() || DEFAULT_APP_CONFIG.casherLabel;
+                appConfig.adminLabel = document.getElementById('cfgAdminLabel').value.trim() || DEFAULT_APP_CONFIG.adminLabel;
+                appConfig.returnBtnText = document.getElementById('cfgReturnBtnText').value.trim() || DEFAULT_APP_CONFIG.returnBtnText;
+                appConfig.sendBtnText = document.getElementById('cfgSendBtnText').value.trim() || DEFAULT_APP_CONFIG.sendBtnText;
+                appConfig.statusOutText = document.getElementById('cfgStatusOutText').value.trim() || DEFAULT_APP_CONFIG.statusOutText;
+                appConfig.statusRetText = document.getElementById('cfgStatusRetText').value.trim() || DEFAULT_APP_CONFIG.statusRetText;
+                appConfig.waNotifColor = document.getElementById('cfgWaNotifColor').value || DEFAULT_APP_CONFIG.waNotifColor;
+                appConfig.adminNotifColor = document.getElementById('cfgAdminNotifColor').value || DEFAULT_APP_CONFIG.adminNotifColor;
+                appConfig.charcoalName = document.getElementById('cfgCharcoalName').value.trim() || DEFAULT_APP_CONFIG.charcoalName;
+                appConfig.grommetsName = document.getElementById('cfgGrommetsName').value.trim() || DEFAULT_APP_CONFIG.grommetsName;
+                appConfig.hosesName = document.getElementById('cfgHosesName').value.trim() || DEFAULT_APP_CONFIG.hosesName;
+
+                applyAppConfigToUI();
+                renderAll();
+                await saveAppConfigToSupabase();
+                showToast('👑 هەموو گۆڕانکارییەکانی سەرۆک پاشەکەوت کران و بۆ هەمووان گۆڕدران!');
+            });
+
+            document.getElementById('sarokResetConfigBtn').addEventListener('click', async () => {
+                if (!isSuperAdmin) return;
+                appConfig = Object.assign({}, DEFAULT_APP_CONFIG);
+                applyAppConfigToUI();
+                renderAll();
+                await saveAppConfigToSupabase();
+                showToast('↺ دیزاین و نووسینەکان گەڕانەوە سەر دۆخی سەرەتا.');
+            });
+
+            // Universal Double-Tap / Double-Click Inline Text Editor for Sarok (9060)
+            let activeEditTargetEl = null;
+            let activeEditTargetKey = null;
+            let activeEditColorCleared = false;
+            let lastTapTime = 0;
+            let lastTapTarget = null;
+
+            function openSarokInlineTextEditor(targetEl) {
+                if (!isSuperAdmin || !targetEl) return;
+                // Ignore inputs, textareas, selects, and modal internals
+                const tag = targetEl.tagName;
+                if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'SVG' || tag === 'PATH') return;
+                if (targetEl.closest('#sarokTextEditModal') || targetEl.closest('#sarokControlPanel')) return;
+
+                // Only edit leaf elements (no child tags) so container elements are never overwritten
+                let el = targetEl;
+                while (el && el.children && el.children.length === 1) {
+                    el = el.children[0];
+                }
+                if (!el || (el.children && el.children.length > 0)) return;
+                const currentText = (el.textContent || '').trim();
+                if (!currentText) return;
+
+                activeEditTargetEl = el;
+                activeEditTargetKey = getEditableKeyForElement(el);
+                activeEditColorCleared = false;
+
+                document.getElementById('sarokTextEditInput').value = currentText;
+                const existingEntry = appConfig.customTexts && appConfig.customTexts[activeEditTargetKey];
+                document.getElementById('sarokTextColorInput').value = (existingEntry && existingEntry.color) ? existingEntry.color : '#ffffff';
+                document.getElementById('sarokTextEditModal').classList.add('open');
+            }
+
+            document.addEventListener('dblclick', (e) => {
+                if (!isSuperAdmin) return;
+                openSarokInlineTextEditor(e.target);
+            });
+
+            document.addEventListener('touchend', (e) => {
+                if (!isSuperAdmin) return;
+                const now = Date.now();
+                const target = e.target;
+                if (lastTapTarget === target && (now - lastTapTime) < 380) {
+                    e.preventDefault();
+                    lastTapTime = 0;
+                    lastTapTarget = null;
+                    openSarokInlineTextEditor(target);
+                } else {
+                    lastTapTime = now;
+                    lastTapTarget = target;
+                }
+            }, { passive: false });
+
+            document.getElementById('sarokTextColorInput').addEventListener('input', () => {
+                activeEditColorCleared = false;
+            });
+            document.getElementById('sarokTextColorClearBtn').addEventListener('click', () => {
+                activeEditColorCleared = true;
+                showToast('🎨 ڕەنگی تایبەت لابرا');
+            });
+            document.getElementById('closeSarokTextEditBtn').addEventListener('click', () => {
+                document.getElementById('sarokTextEditModal').classList.remove('open');
+            });
+            document.getElementById('sarokTextResetSingleBtn').addEventListener('click', async () => {
+                if (activeEditTargetKey && appConfig.customTexts && appConfig.customTexts[activeEditTargetKey]) {
+                    delete appConfig.customTexts[activeEditTargetKey];
+                    if (activeEditTargetEl) activeEditTargetEl.style.color = '';
+                    await saveAppConfigToSupabase();
+                    showToast('↺ ئەم نووسینە گەڕێندرایەوە سەرەتا (لاپەڕە Refresh بکە)');
+                }
+                document.getElementById('sarokTextEditModal').classList.remove('open');
+            });
+            document.getElementById('sarokTextEditForm').addEventListener('submit', async (e) => {
+                e.preventDefault();
+                if (!isSuperAdmin || !activeEditTargetKey) return;
+                const newText = document.getElementById('sarokTextEditInput').value.trim();
+                if (!newText) return;
+                if (!appConfig.customTexts) appConfig.customTexts = {};
+                const chosenColor = activeEditColorCleared ? null : document.getElementById('sarokTextColorInput').value;
+                appConfig.customTexts[activeEditTargetKey] = {
+                    text: newText,
+                    color: chosenColor
+                };
+                if (activeEditTargetEl) {
+                    activeEditTargetEl.textContent = newText;
+                    if (chosenColor) activeEditTargetEl.style.color = chosenColor;
+                    else activeEditTargetEl.style.color = '';
+                }
+                document.getElementById('sarokTextEditModal').classList.remove('open');
+                await saveAppConfigToSupabase();
+                showToast('✅ نووسینەکە گۆڕدرا و بۆ هەموو ئامێرەکان پاشەکەوت کرا!');
+            });
+
+            // Print Center (Casher blocked on Ctrl+P, Admin gets A4 / Small 80mm + Live Test Preview)
+            let printFormat = 'a4'; // 'a4' | 'small'
+
+            function getPrintColumnSettings() {
+                const cols = {};
+                document.querySelectorAll('.print-col-chk').forEach(chk => {
+                    cols[chk.getAttribute('data-col')] = chk.checked;
+                });
+                return cols;
+            }
+
+            function buildPrintHtml() {
+                const cols = getPrintColumnSettings();
+                const headerTitle = (document.getElementById('printHeaderTitleInput').value || '').trim();
+                const footerNote = (document.getElementById('printFooterNoteInput').value || '').trim();
+                const totalSold = orders.length;
+                const totalRev = orders.reduce((s, o) => s + (o.price || PRICE_PER_HOOKAH), 0);
+                const outCnt = orders.filter(o => o.status === 'OUT').length;
+                const retCnt = orders.filter(o => o.status === 'RETURNED').length;
+
+                // Daily breakdown (all days)
+                const dailyMap = new Map();
+                orders.forEach(o => {
+                    const d = o.departedDate || 'نادیار';
+                    if (!dailyMap.has(d)) dailyMap.set(d, { date: d, count: 0, rev: 0 });
+                    const item = dailyMap.get(d);
+                    item.count += 1;
+                    item.rev += (o.price || PRICE_PER_HOOKAH);
+                });
+                const dailyList = Array.from(dailyMap.values());
+
+                // Top flavors (which flavor sells most)
+                const flavorMap = new Map();
+                orders.forEach(o => {
+                    const fn = o.flavorName || 'نادیار';
+                    flavorMap.set(fn, (flavorMap.get(fn) || 0) + 1);
+                });
+                const topFlavorsList = Array.from(flavorMap.entries()).sort((a, b) => b[1] - a[1]);
+
+                // Top carriers (who delivered)
+                const carrierMap = new Map();
+                orders.forEach(o => {
+                    const cn = o.carrier || 'نادیار';
+                    carrierMap.set(cn, (carrierMap.get(cn) || 0) + 1);
+                });
+                const topCarriersList = Array.from(carrierMap.entries()).sort((a, b) => b[1] - a[1]);
+
+                // Top customers (most orders)
+                const custList = Array.from(computeCustomerStats().values()).sort((a, b) => b.count - a.count);
+
+                const isSmall = printFormat === 'small';
+
+                let summaryHtml = '';
+                if (cols.summary) {
+                    summaryHtml = `
+                        <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;border:2px solid #0f172a;padding:8px 10px;border-radius:6px;margin-bottom:10px;font-weight:900;font-size:${isSmall ? '13px' : '12px'};">
+                            <span>کۆی فرۆش: ${totalSold}</span>
+                            <span>لە دەرەوە: ${outCnt}</span>
+                            <span>گەڕاوەتەوە: ${retCnt}</span>
+                            <span>کۆی داهات: ${formatIQD(totalRev)}</span>
+                        </div>
+                    `;
+                }
+
+                let suppliesHtml = '';
+                if (cols.supplies) {
+                    suppliesHtml = `
+                        <div style="border:1px solid #334155;padding:7px 9px;border-radius:6px;margin-bottom:10px;font-weight:800;font-size:${isSmall ? '12.5px' : '11.5px'};">
+                            <strong>📦 کەرەستە سەرفکراوەکان:</strong>
+                            خەڵوز: ${totalSold * CHARCOAL_PER_HOOKAH} | لاستیک: ${totalSold * GROMMETS_PER_HOOKAH} | سۆندە: ${totalSold * HOSE_PER_HOOKAH}
+                        </div>
+                    `;
+                }
+
+                let dailyHtml = '';
+                if (cols.dailyBreakdown && dailyList.length > 0) {
+                    dailyHtml = `
+                        <div style="margin-bottom:10px;">
+                            <div style="font-weight:900;margin-bottom:4px;font-size:${isSmall ? '13.5px' : '12.5px'};">📅 داتای هەموو ڕۆژەکان:</div>
+                            <table>
+                                <thead><tr><th>ڕۆژ</th><th>ژمارەی فرۆش</th><th>داهات</th></tr></thead>
+                                <tbody>
+                                    ${dailyList.map(d => `<tr><td dir="ltr">${escapeHtml(d.date)}</td><td>${d.count} نێرگەلە</td><td>${formatIQD(d.rev)}</td></tr>`).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                }
+
+                let analyticsHtml = '';
+                const hasAnalytics = (cols.topFlavors && topFlavorsList.length > 0) || (cols.topCarriers && topCarriersList.length > 0) || (cols.topCustomers && custList.length > 0);
+                if (hasAnalytics) {
+                    let blocks = '';
+                    if (cols.topFlavors && topFlavorsList.length > 0) {
+                        blocks += `
+                            <div style="flex:1;min-width:${isSmall ? '100%' : '180px'};margin-bottom:8px;">
+                                <div style="font-weight:900;margin-bottom:4px;font-size:${isSmall ? '13px' : '12px'};">🔥 کام تام زۆر دەڕوات:</div>
+                                <table>
+                                    <thead><tr><th>#</th><th>تام</th><th>دانە</th></tr></thead>
+                                    <tbody>${topFlavorsList.map(([name, cnt], idx) => `<tr><td>${idx + 1}</td><td>${escapeHtml(name)}</td><td>${cnt}</td></tr>`).join('')}</tbody>
+                                </table>
+                            </div>
+                        `;
+                    }
+                    if (cols.topCarriers && topCarriersList.length > 0) {
+                        blocks += `
+                            <div style="flex:1;min-width:${isSmall ? '100%' : '180px'};margin-bottom:8px;">
+                                <div style="font-weight:900;margin-bottom:4px;font-size:${isSmall ? '13px' : '12px'};">👤 کێ بردوویەتی (کارمەند):</div>
+                                <table>
+                                    <thead><tr><th>#</th><th>کارمەند</th><th>گەیاندن</th></tr></thead>
+                                    <tbody>${topCarriersList.map(([name, cnt], idx) => `<tr><td>${idx + 1}</td><td>${escapeHtml(name)}</td><td>${cnt}</td></tr>`).join('')}</tbody>
+                                </table>
+                            </div>
+                        `;
+                    }
+                    if (cols.topCustomers && custList.length > 0) {
+                        blocks += `
+                            <div style="flex:1;min-width:${isSmall ? '100%' : '220px'};margin-bottom:8px;">
+                                <div style="font-weight:900;margin-bottom:4px;font-size:${isSmall ? '13px' : '12px'};">🏆 زۆرترین ئۆردەر (موشتەری):</div>
+                                <table>
+                                    <thead><tr><th>#</th><th>ناو / شوێن</th><th>داواکاری</th></tr></thead>
+                                    <tbody>${custList.slice(0, 10).map((c, idx) => `<tr><td>${idx + 1}</td><td>${escapeHtml(c.latestOrderName)} (${escapeHtml(c.apartment)}-ن${escapeHtml(c.floor)}-د${escapeHtml(c.door)})</td><td>${c.count}${c.count >= 3 ? ' 👑VIP' : ''}</td></tr>`).join('')}</tbody>
+                                </table>
+                            </div>
+                        `;
+                    }
+                    analyticsHtml = `<div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;">${blocks}</div>`;
+                }
+
+                // Orders Table (For small 80mm receipt, show crisp card-style or clean compact table with larger font)
+                let ordersSectionHtml = '';
+                if (isSmall) {
+                    if (orders.length === 0) {
+                        ordersSectionHtml = '<div style="text-align:center;padding:10px;">هیچ تۆمارێک نییە</div>';
+                    } else {
+                        ordersSectionHtml = `
+                            <div style="font-weight:900;margin-bottom:6px;font-size:13.5px;border-bottom:1px dashed #334155;padding-bottom:4px;">📋 تۆمارەکانی هەموو ڕۆژەکان (${orders.length}):</div>
+                            ${orders.map((ord, i) => `
+                                <div style="border-bottom:1px dashed #475569;padding:6px 0;font-size:12.5px;">
+                                    <div style="font-weight:900;">#${orders.length - i} ${cols.flavor ? escapeHtml(ord.flavorName) : ''} ${cols.orderName ? '• ' + escapeHtml(ord.orderName) : ''}</div>
+                                    <div>${cols.carrier ? '👤 ' + escapeHtml(ord.carrier) + ' ' : ''}${cols.location ? '• 🏢 ' + escapeHtml(ord.apartment) + ' ن' + escapeHtml(ord.floor) + ' د' + escapeHtml(ord.door) : ''}</div>
+                                    <div dir="ltr" style="font-size:11.5px;">
+                                        ${cols.sentTime ? '🕒 ' + escapeHtml(ord.departedDate) + ' ' + escapeHtml(ord.departedTime) : ''}
+                                        ${cols.returnTime ? ' | ✓ ' + (ord.returnedTime ? (escapeHtml(ord.returnedDate) + ' ' + escapeHtml(ord.returnedTime)) : (appConfig.statusOutText || 'لە دەرەوەیە')) : ''}
+                                    </div>
+                                    ${cols.price ? `<div style="font-weight:900;">💵 ${formatIQD(ord.price || PRICE_PER_HOOKAH)}</div>` : ''}
+                                </div>
+                            `).join('')}
+                        `;
+                    }
+                } else {
+                    let ths = '<th>#</th>';
+                    if (cols.flavor) ths += '<th>نێرگەلە</th>';
+                    if (cols.orderName) ths += '<th>ناو / ئۆردەر</th>';
+                    if (cols.carrier) ths += '<th>کارمەند</th>';
+                    if (cols.location) ths += '<th>شوێن</th>';
+                    if (cols.sentTime) ths += '<th>بردن (ڕۆژ و کات)</th>';
+                    if (cols.returnTime) ths += '<th>هێنانەوە</th>';
+                    if (cols.price) ths += '<th>نرخ</th>';
+
+                    let rowsHtml = '';
+                    if (orders.length === 0) {
+                        rowsHtml = '<tr><td colspan="8" style="text-align:center;padding:10px;">هیچ تۆمارێک نییە</td></tr>';
+                    } else {
+                        orders.forEach((ord, i) => {
+                            let tds = `<td>${orders.length - i}</td>`;
+                            if (cols.flavor) tds += `<td>${escapeHtml(ord.flavorName)}</td>`;
+                            if (cols.orderName) tds += `<td>${escapeHtml(ord.orderName)}</td>`;
+                            if (cols.carrier) tds += `<td>${escapeHtml(ord.carrier)}</td>`;
+                            if (cols.location) tds += `<td>${escapeHtml(ord.apartment)} / ن${escapeHtml(ord.floor)} / د${escapeHtml(ord.door)}</td>`;
+                            if (cols.sentTime) tds += `<td dir="ltr">${escapeHtml(ord.departedDate)} ${escapeHtml(ord.departedTime)}</td>`;
+                            if (cols.returnTime) tds += `<td dir="ltr">${ord.returnedTime ? (escapeHtml(ord.returnedDate) + ' ' + escapeHtml(ord.returnedTime)) : (appConfig.statusOutText || 'لە دەرەوەیە')}</td>`;
+                            if (cols.price) tds += `<td>${formatIQD(ord.price || PRICE_PER_HOOKAH)}</td>`;
+                            rowsHtml += `<tr>${tds}</tr>`;
+                        });
+                    }
+                    ordersSectionHtml = `
+                        <div style="font-weight:900;margin-bottom:4px;font-size:12.5px;">📋 وردەکاری هەموو فرۆشتن و هێنانەوەکان:</div>
+                        <table>
+                            <thead><tr>${ths}</tr></thead>
+                            <tbody>${rowsHtml}</tbody>
+                        </table>
+                    `;
+                }
+
+                return `
+                    <div style="text-align:center;margin-bottom:10px;border-bottom:2px solid #0f172a;padding-bottom:6px;">
+                        <div style="font-size:${isSmall ? '16px' : '18px'};font-weight:900;">${escapeHtml(headerTitle)}</div>
+                        <div style="font-size:${isSmall ? '12px' : '11.5px'};color:#334155;" dir="ltr">${getTodayStr()} • ${getNowTime12h()}</div>
+                    </div>
+                    ${summaryHtml}
+                    ${suppliesHtml}
+                    ${dailyHtml}
+                    ${analyticsHtml}
+                    ${ordersSectionHtml}
+                    ${footerNote ? `<div style="text-align:center;margin-top:12px;font-weight:900;font-size:${isSmall ? '13px' : '12px'};border-top:1px dashed #475569;padding-top:6px;">${escapeHtml(footerNote)}</div>` : ''}
+                `;
+            }
+
+            function refreshPrintPreview() {
+                const preview = document.getElementById('printPreviewContainer');
+                const sheet = document.getElementById('printReportSheet');
+                const html = buildPrintHtml();
+                preview.className = 'print-preview-frame' + (printFormat === 'small' ? ' thermal-80' : '');
+                sheet.className = printFormat === 'small' ? 'thermal-80' : '';
+                preview.innerHTML = html;
+                sheet.innerHTML = html;
+            }
+
+            document.getElementById('openPrintCenterBtn').addEventListener('click', () => {
+                if (currentRole !== 'admin') return;
+                refreshPrintPreview();
+                document.getElementById('printCenterModal').classList.add('open');
+            });
+
+            document.getElementById('closePrintCenterBtn').addEventListener('click', () => {
+                document.getElementById('printCenterModal').classList.remove('open');
+            });
+
+            document.getElementById('printSizeA4Btn').addEventListener('click', () => {
+                printFormat = 'a4';
+                document.getElementById('printSizeA4Btn').classList.add('active-carrier');
+                document.getElementById('printSizeSmallBtn').classList.remove('active-carrier');
+                refreshPrintPreview();
+            });
+
+            document.getElementById('printSizeSmallBtn').addEventListener('click', () => {
+                printFormat = 'small';
+                document.getElementById('printSizeSmallBtn').classList.add('active-carrier');
+                document.getElementById('printSizeA4Btn').classList.remove('active-carrier');
+                refreshPrintPreview();
+            });
+
+            document.getElementById('printHeaderTitleInput').addEventListener('input', refreshPrintPreview);
+            document.getElementById('printFooterNoteInput').addEventListener('input', refreshPrintPreview);
+            document.querySelectorAll('.print-col-chk').forEach(chk => {
+                chk.addEventListener('change', refreshPrintPreview);
+            });
+
+            document.getElementById('executePrintBtn').addEventListener('click', () => {
+                if (currentRole !== 'admin') return;
+                refreshPrintPreview();
+                window.print();
+            });
+
+            // Intercept Ctrl+P / Cmd+P
+            window.addEventListener('keydown', (e) => {
+                if ((e.ctrlKey || e.metaKey) && String(e.key).toLowerCase() === 'p') {
+                    if (currentRole === 'casher' || !currentRole) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        showToast('🚫 لە هەژماری Casher پرینتکردن ڕێگەپێدراو نییە!');
+                    } else if (currentRole === 'admin') {
+                        e.preventDefault();
+                        refreshPrintPreview();
+                        document.getElementById('printCenterModal').classList.add('open');
+                    }
+                }
+            });
+
+            window.addEventListener('beforeprint', () => {
+                if (currentRole === 'admin') {
+                    refreshPrintPreview();
+                }
+            });
+
+            // Hamburger Menu Drawer & Section Switching
+            let activeAdminMenuTab = 'overview';
+
+            function switchAdminMenuTab(tab) {
+                if (currentRole !== 'admin') return;
+                if (tab === 'print') {
+                    document.getElementById('adminMenuDrawer').classList.remove('open');
+                    refreshPrintPreview();
+                    document.getElementById('printCenterModal').classList.add('open');
+                    return;
+                }
+                activeAdminMenuTab = tab;
+
+                document.querySelectorAll('#adminMenuDrawer .menu-nav-btn').forEach(b => {
+                    b.classList.toggle('active', b.getAttribute('data-menu-tab') === tab);
+                });
+
+                const diamondGrid = document.getElementById('diamondGrid');
+                if (diamondGrid) {
+                    // Keep hookah cards visible on overview & all, hide on focused sub-panels so screen stays clean
+                    diamondGrid.classList.toggle('hidden', tab !== 'overview' && tab !== 'all');
+                }
+
+                document.querySelectorAll('#adminDashboardSection [data-admin-section]').forEach(sec => {
+                    const secName = sec.getAttribute('data-admin-section');
+                    if (secName === 'sarok' && !isSuperAdmin) {
+                        sec.classList.add('hidden');
+                        return;
+                    }
+                    if (tab === 'all') {
+                        sec.classList.remove('hidden');
+                    } else if (tab === 'overview') {
+                        sec.classList.toggle('hidden', secName !== 'overview' && secName !== 'orders');
+                    } else {
+                        sec.classList.toggle('hidden', secName !== tab);
+                    }
+                });
+
+                document.getElementById('adminMenuDrawer').classList.remove('open');
+            }
+
+            document.getElementById('openAdminMenuBtn').addEventListener('click', () => {
+                if (currentRole === 'admin') {
+                    document.getElementById('adminMenuDrawer').classList.add('open');
+                }
+            });
+            document.getElementById('closeAdminMenuBtn').addEventListener('click', () => {
+                document.getElementById('adminMenuDrawer').classList.remove('open');
+            });
+            document.getElementById('adminMenuDrawer').addEventListener('click', (e) => {
+                if (e.target.id === 'adminMenuDrawer') {
+                    document.getElementById('adminMenuDrawer').classList.remove('open');
+                }
+            });
+            document.querySelectorAll('#adminMenuDrawer .menu-nav-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    switchAdminMenuTab(btn.getAttribute('data-menu-tab'));
+                });
+            });
 
             // Background Watchdog: Syncs with Supabase every 5 seconds & checks 12h/16h overdue alerts
             setInterval(() => {
