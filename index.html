@@ -1732,6 +1732,55 @@
                     </div>
                 </form>
                 <div id="adminLastSentNotifInfo" style="font-size:0.8rem;color:var(--text-muted);font-weight:800;"></div>
+
+                <div style="border-top:1px solid var(--border-color);padding-top:12px;margin-top:4px;display:flex;flex-direction:column;gap:10px;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+                        <div style="font-size:0.98rem;font-weight:900;color:#22c55e;">📲 بەستنەوە بە WhatsApp (هەموو وردەکارییەکان)</div>
+                        <span class="tag tag-in" id="waModeBadge">دۆخ: دەستی + خۆکار</span>
+                    </div>
+
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                        <input type="tel" id="cfgWhatsappNumber" class="text-input" placeholder="نموونە: 07501234567 یان 9647501234567" dir="ltr" style="flex:2;min-width:200px;">
+                        <select id="cfgWhatsappMode" class="text-input" style="flex:1;min-width:180px;">
+                            <option value="manual">📲 دوگمەی WhatsApp (بە ١ کلیک)</option>
+                            <option value="callmebot">🤖 ناردنی خۆکار (CallMeBot API)</option>
+                            <option value="webhook">🔗 ناردنی خۆکار (Webhook / Green-API)</option>
+                        </select>
+                    </div>
+
+                    <div id="waCallMeBotBox" class="hidden" style="background:var(--bg-sub);padding:10px;border-radius:12px;border:1px solid rgba(34,197,94,0.35);display:flex;flex-direction:column;gap:6px;">
+                        <label class="field-label" style="margin:0;color:#22c55e;">🔑 کلیل (API Key) ی CallMeBot بۆ ناردنی خۆکار بێ کلیک:</label>
+                        <input type="text" id="cfgWhatsappApiKey" class="text-input" placeholder="نموونە: 1234567" dir="ltr" autocomplete="off">
+                        <div style="font-size:0.75rem;color:var(--text-muted);font-weight:700;line-height:1.5;">
+                            بۆ وەرگرتنی API Key بەخۆڕایی: لە WhatsApp نامەی <code dir="ltr">I allow callmebot to send me messages</code> بنێرە بۆ <code dir="ltr">+34 644 31 95 65</code>.
+                        </div>
+                    </div>
+
+                    <div id="waWebhookBox" class="hidden" style="background:var(--bg-sub);padding:10px;border-radius:12px;border:1px solid rgba(59,130,246,0.35);display:flex;flex-direction:column;gap:6px;">
+                        <label class="field-label" style="margin:0;color:#60a5fa;">🔗 لینکی Webhook / API URL (Make / n8n / UltraMsg):</label>
+                        <input type="url" id="cfgWhatsappWebhookUrl" class="text-input" placeholder="https://hook.make.com/... یان لینکی API" dir="ltr" autocomplete="off">
+                    </div>
+
+                    <div style="display:flex;flex-direction:column;gap:7px;font-size:0.84rem;font-weight:800;">
+                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                            <input type="checkbox" id="cfgWhatsappEnabled" checked style="width:18px;height:18px;">
+                            <span>چالاککردنی نامەی WhatsApp لە کاتی فرۆشتن و هێنانەوەی نێرگەلە</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                            <input type="checkbox" id="cfgWhatsappAutoOpen" style="width:18px;height:18px;">
+                            <span>کردنەوەی خۆکاری WhatsApp ڕاستەوخۆ دوای فرۆشتن (تەنها لە دۆخی دستی)</span>
+                        </label>
+                        <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+                            <input type="checkbox" id="cfgWhatsappSendOnReturn" checked style="width:18px;height:18px;">
+                            <span>ناردنی نامە لە کاتی هێنانەوەی نێرگەلەشدا</span>
+                        </label>
+                    </div>
+
+                    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                        <button type="button" id="saveWhatsappCfgBtn" class="btn-submit" style="flex:2;min-width:150px;background:#22c55e;color:#052e16;">💾 پاشەکەوتکردنی WhatsApp</button>
+                        <button type="button" id="testWhatsappMsgBtn" class="btn-cancel" style="flex:1;min-width:130px;border-color:#22c55e;color:#22c55e;">🧪 تاقیکردنەوەی نامە</button>
+                    </div>
+                </div>
             </div>
 
             <!-- Financial & Inventory KPIs -->
@@ -2158,6 +2207,10 @@
     </div>
 
     <div id="toastBox" class="toast"></div>
+    <a id="waActionBar" href="#" target="_blank" rel="noopener" style="display:none;position:fixed;bottom:68px;left:50%;transform:translateX(-50%);background:linear-gradient(135deg,#16a34a,#22c55e);color:#ffffff;padding:12px 20px;border-radius:16px;font-size:0.95rem;font-weight:900;text-decoration:none;z-index:1300;box-shadow:0 12px 28px rgba(34,197,94,0.45);border:2px solid #bbf7d0;align-items:center;gap:8px;max-width:92vw;text-align:center;">
+        <span>📲</span>
+        <span id="waActionBarText">ناردنی نامە لە WhatsApp</span>
+    </a>
 
     <script>
         (function () {
@@ -2187,7 +2240,14 @@
                 grommetsImg: null,
                 hosesImg: null,
                 flavorOrder: [],
-                customTexts: {}
+                customTexts: {},
+                whatsappNumber: '',
+                whatsappEnabled: true,
+                whatsappMode: 'manual',
+                whatsappApiKey: '',
+                whatsappWebhookUrl: '',
+                whatsappAutoOpen: false,
+                whatsappSendOnReturn: true
             };
             let appConfig = Object.assign({}, DEFAULT_APP_CONFIG);
             try {
@@ -2280,6 +2340,22 @@
                 if (hoVis) hoVis.innerHTML = appConfig.hosesImg ? `<img src="${escapeHtml(appConfig.hosesImg)}" style="width:46px;height:46px;object-fit:cover;border-radius:10px;">` : '➰';
 
                 applyCustomTexts();
+
+                const waNumEl = document.getElementById('cfgWhatsappNumber');
+                const waEnEl = document.getElementById('cfgWhatsappEnabled');
+                const waModeEl = document.getElementById('cfgWhatsappMode');
+                const waKeyEl = document.getElementById('cfgWhatsappApiKey');
+                const waHookEl = document.getElementById('cfgWhatsappWebhookUrl');
+                const waAutoEl = document.getElementById('cfgWhatsappAutoOpen');
+                const waRetEl = document.getElementById('cfgWhatsappSendOnReturn');
+                if (waNumEl && document.activeElement !== waNumEl) waNumEl.value = appConfig.whatsappNumber || '';
+                if (waEnEl) waEnEl.checked = appConfig.whatsappEnabled !== false;
+                if (waModeEl && document.activeElement !== waModeEl) waModeEl.value = appConfig.whatsappMode || 'manual';
+                if (waKeyEl && document.activeElement !== waKeyEl) waKeyEl.value = appConfig.whatsappApiKey || '';
+                if (waHookEl && document.activeElement !== waHookEl) waHookEl.value = appConfig.whatsappWebhookUrl || '';
+                if (waAutoEl) waAutoEl.checked = Boolean(appConfig.whatsappAutoOpen);
+                if (waRetEl) waRetEl.checked = appConfig.whatsappSendOnReturn !== false;
+                updateWhatsappModeVisibility();
 
                 // Populate Sarok inputs if visible
                 if (isSuperAdmin) {
@@ -2398,6 +2474,169 @@
                         osc.stop(now + note.start + note.dur + 0.02);
                     });
                 } catch (e) {}
+            }
+
+            function normalizeWhatsappNumber(raw) {
+                let digits = String(raw || '').replace(/\D/g, '');
+                if (digits.startsWith('00')) digits = digits.slice(2);
+                if (digits.startsWith('07') && digits.length === 11) digits = '964' + digits.slice(1);
+                return digits;
+            }
+
+            function updateWhatsappModeVisibility() {
+                const modeSel = document.getElementById('cfgWhatsappMode');
+                const mode = (modeSel ? modeSel.value : appConfig.whatsappMode) || 'manual';
+                const callBox = document.getElementById('waCallMeBotBox');
+                const hookBox = document.getElementById('waWebhookBox');
+                const badge = document.getElementById('waModeBadge');
+                if (callBox) callBox.classList.toggle('hidden', mode !== 'callmebot');
+                if (hookBox) hookBox.classList.toggle('hidden', mode !== 'webhook');
+                if (badge) {
+                    badge.textContent = mode === 'callmebot'
+                        ? 'دۆخ: خۆکار (CallMeBot)'
+                        : mode === 'webhook'
+                            ? 'دۆخ: خۆکار (Webhook)'
+                            : 'دۆخ: دوگمەی WhatsApp';
+                }
+            }
+
+            function getOrderWhatsappStats(ord) {
+                const totalHookahs = flavors.reduce((sum, f) => sum + (Number(f.total) || 0), 0);
+                const outCount = orders.filter(o => o.status === 'OUT').length;
+                const totalAvail = Math.max(0, totalHookahs - outCount);
+                const flvCounts = getFlavorCounts(ord.flavorId);
+                const todayStr = getTodayStr();
+                const todayOrders = orders.filter(o => o.departedDate === todayStr);
+                const todayRevenue = todayOrders.reduce((s, o) => s + (o.price || PRICE_PER_HOOKAH), 0);
+                const totalRevenue = orders.reduce((s, o) => s + (o.price || PRICE_PER_HOOKAH), 0);
+                const custMap = computeCustomerStats();
+                const custInfo = custMap.get(getCustomerKey(ord));
+                const custCount = custInfo ? custInfo.count : 1;
+                const isVip = custCount >= 3;
+                const recordedBy = currentRole === 'admin'
+                    ? (isSuperAdmin ? 'سەرۆک (9060)' : 'Admin')
+                    : 'Casher';
+                return { totalHookahs, outCount, totalAvail, flvCounts, todayOrdersCount: todayOrders.length, todayRevenue, totalSold: orders.length, totalRevenue, custCount, isVip, recordedBy };
+            }
+
+            function buildSaleWhatsappMessage(ord) {
+                const st = getOrderWhatsappStats(ord);
+                const vipLine = st.isVip ? `👑 VIP (${st.custCount}یەمین داواکاری)` : `ئاسایی (${st.custCount}/3)`;
+                const brand = (appConfig && appConfig.brandTitle) ? appConfig.brandTitle : 'ērest grocery';
+                return [
+                    `🚀 *فرۆشتنی نوێی نێرگەلە — ${brand}*`,
+                    `━━━━━━━━━━━━━━`,
+                    `🧾 ناو / ژمارەی ئۆردەر: *${ord.orderName}*`,
+                    `🏅 پلەی موشتەری: ${vipLine}`,
+                    `💨 تامی نێرگەلە: *${ord.flavorName}*`,
+                    `👤 کارمەند (کێ بردی): *${ord.carrier}*`,
+                    `📍 شوێن: بینای *${ord.apartment}* | نهۆمی *${ord.floor}* | دەرگای *${ord.door}*`,
+                    `💵 نرخ: *${formatIQD(ord.price || PRICE_PER_HOOKAH)}*`,
+                    `🕒 کاتی ناردن: ${ord.departedDate} — ${ord.departedTime}`,
+                    `📦 کەرەستە: ${CHARCOAL_PER_HOOKAH} ڕەژوو + ${GROMMETS_PER_HOOKAH} لاستیک + ${HOSE_PER_HOOKAH} سۆندە`,
+                    `━━━━━━━━━━━━━━`,
+                    `📊 ماوە لە کۆگا (${ord.flavorName}): *${st.flvCounts.available} / ${st.flvCounts.total}*`,
+                    `🏪 کۆی بەردەست: *${st.totalAvail} / ${st.totalHookahs}* | لە دەرەوەن: *${st.outCount}*`,
+                    `📅 داهاتی ئەمڕۆ: *${formatIQD(st.todayRevenue)}* (${st.todayOrdersCount} نێرگەلە)`,
+                    `💰 کۆی گشتی داهات: *${formatIQD(st.totalRevenue)}* (${st.totalSold} فرۆش)`,
+                    `🛡️ تۆمارکرا لەلایەن: ${st.recordedBy}`
+                ].join('\n');
+            }
+
+            function buildReturnWhatsappMessage(ord) {
+                const st = getOrderWhatsappStats(ord);
+                const elapsed = formatElapsedDuration((ord.returnedAtMs || Date.now()) - parseOrderDepartedMs(ord));
+                const brand = (appConfig && appConfig.brandTitle) ? appConfig.brandTitle : 'ērest grocery';
+                return [
+                    `✅ *نێرگەلە گەڕایەوە مارکێت — ${brand}*`,
+                    `━━━━━━━━━━━━━━`,
+                    `🧾 ناو / ژمارەی ئۆردەر: *${ord.orderName}*`,
+                    `💨 تامی نێرگەلە: *${ord.flavorName}*`,
+                    `👤 کارمەند: *${ord.carrier}*`,
+                    `📍 شوێن: بینای *${ord.apartment}* | نهۆمی *${ord.floor}* | دەرگای *${ord.door}*`,
+                    `🕒 ڕۆیشتن: ${ord.departedDate} — ${ord.departedTime}`,
+                    `✓ هاتنەوە: ${ord.returnedDate || getTodayStr()} — ${ord.returnedTime || getNowTime12h()}`,
+                    `⏱️ ماوەی دەرەوە: *${elapsed}*`,
+                    `━━━━━━━━━━━━━━`,
+                    `📊 ماوە لە کۆگا (${ord.flavorName}): *${st.flvCounts.available} / ${st.flvCounts.total}*`,
+                    `🏪 کۆی بەردەست: *${st.totalAvail} / ${st.totalHookahs}* | لە دەرەوەن: *${st.outCount}*`,
+                    `🛡️ تۆمارکرا لەلایەن: ${st.recordedBy}`
+                ].join('\n');
+            }
+
+            async function sendWhatsappAutoBackground(message, payloadObj) {
+                const mode = appConfig.whatsappMode || 'manual';
+                const phone = normalizeWhatsappNumber(appConfig.whatsappNumber);
+                if (mode === 'callmebot') {
+                    const apiKey = String(appConfig.whatsappApiKey || '').trim();
+                    if (!phone || !apiKey) return { sent: false, reason: 'missing_key' };
+                    const url = `https://api.callmebot.com/whatsapp.php?phone=${encodeURIComponent(phone)}&text=${encodeURIComponent(message)}&apikey=${encodeURIComponent(apiKey)}`;
+                    try {
+                        await fetch(url, { method: 'GET', mode: 'no-cors' });
+                        return { sent: true, via: 'CallMeBot' };
+                    } catch (e) {
+                        return { sent: false, reason: 'network' };
+                    }
+                }
+                if (mode === 'webhook') {
+                    const hookUrl = String(appConfig.whatsappWebhookUrl || '').trim();
+                    if (!hookUrl || !hookUrl.startsWith('https://')) return { sent: false, reason: 'missing_url' };
+                    try {
+                        await fetch(hookUrl, {
+                            method: 'POST',
+                            mode: 'no-cors',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payloadObj || { phone, message })
+                        });
+                        return { sent: true, via: 'Webhook' };
+                    } catch (e) {
+                        return { sent: false, reason: 'network' };
+                    }
+                }
+                return { sent: false, reason: 'manual' };
+            }
+
+            let waActionHideTimer = null;
+            async function showWhatsappSendAction(message, labelText, eventType, ord) {
+                if (appConfig.whatsappEnabled === false) return;
+                const phone = normalizeWhatsappNumber(appConfig.whatsappNumber);
+                const mode = appConfig.whatsappMode || 'manual';
+
+                if (mode === 'callmebot' || mode === 'webhook') {
+                    const st = ord ? getOrderWhatsappStats(ord) : null;
+                    const res = await sendWhatsappAutoBackground(message, {
+                        event: eventType || 'sale',
+                        phone,
+                        message,
+                        order: ord || null,
+                        stats: st
+                    });
+                    if (res.sent) {
+                        showToast(`📲 نامەی WhatsApp بە خۆکاری نێردرا (${res.via})!`);
+                    }
+                }
+
+                if (!phone) {
+                    if (currentRole === 'admin') {
+                        showToast('ℹ️ بۆ ناردنی WhatsApp، ژمارەکە لە بەشی Notification دابنێ.');
+                    }
+                    return;
+                }
+
+                const url = 'https://wa.me/' + phone + '?text=' + encodeURIComponent(message);
+                const bar = document.getElementById('waActionBar');
+                const txt = document.getElementById('waActionBarText');
+                if (bar && txt) {
+                    bar.href = url;
+                    txt.textContent = labelText || 'ناردنی نامە لە WhatsApp';
+                    bar.style.display = 'inline-flex';
+                    clearTimeout(waActionHideTimer);
+                    waActionHideTimer = setTimeout(() => { bar.style.display = 'none'; }, 35000);
+                }
+
+                if (mode === 'manual' && appConfig.whatsappAutoOpen) {
+                    try { window.open(url, '_blank', 'noopener'); } catch (e) {}
+                }
             }
 
             function showWaNotificationBanner(text, playSound = true) {
@@ -3391,6 +3630,8 @@
                 adminOrderNotifDismissed = false;
                 knownOrderIds.add(ordId);
                 showToast(`✅ نێرگەلەی (${flv.name}) بۆ بینای ${chosenApartment} (نهۆمی ${chosenFloor}، دەرگای ${doorVal}) نێردرا!`);
+                const waOutMsg = buildSaleWhatsappMessage(newOrd);
+                showWhatsappSendAction(waOutMsg, '📲 ناردنی وردەکاری فرۆشتن لە WhatsApp', 'sale', newOrd);
                 renderAll();
                 renderAdminOrderNotifBox(false);
 
@@ -3429,6 +3670,10 @@
                 ord.returnedTime = formatTime12hFromMs(retMs);
                 saveOrders();
                 showToast(`✅ نێرگەلەی (${ord.flavorName}) گەڕایەوە مارکێت!`);
+                if (appConfig.whatsappSendOnReturn !== false) {
+                    const waRetMsg = buildReturnWhatsappMessage(ord);
+                    showWhatsappSendAction(waRetMsg, '📲 ناردنی وردەکاری هێنانەوە لە WhatsApp', 'return', ord);
+                }
                 renderReturnModalList();
                 renderAll();
 
@@ -4505,6 +4750,74 @@
             document.getElementById('closeWaNotifBtn').addEventListener('click', () => {
                 document.getElementById('waNotifBanner').classList.remove('open');
                 clearTimeout(waNotifHideTimeout);
+            });
+
+            document.getElementById('cfgWhatsappMode').addEventListener('change', updateWhatsappModeVisibility);
+
+            document.getElementById('saveWhatsappCfgBtn').addEventListener('click', async () => {
+                if (currentRole !== 'admin') return;
+                const rawNum = document.getElementById('cfgWhatsappNumber').value.trim();
+                const norm = normalizeWhatsappNumber(rawNum);
+                const enabled = document.getElementById('cfgWhatsappEnabled').checked;
+                const mode = document.getElementById('cfgWhatsappMode').value || 'manual';
+                const apiKey = document.getElementById('cfgWhatsappApiKey').value.trim();
+                const hookUrl = document.getElementById('cfgWhatsappWebhookUrl').value.trim();
+                const autoOpen = document.getElementById('cfgWhatsappAutoOpen').checked;
+                const sendOnRet = document.getElementById('cfgWhatsappSendOnReturn').checked;
+
+                if (enabled && mode !== 'webhook' && norm.length < 10) {
+                    showToast('⚠️ تکایە ژمارەیەکی دروستی WhatsApp بنووسە (نموونە: 07501234567)');
+                    return;
+                }
+                if (enabled && mode === 'callmebot' && !apiKey) {
+                    showToast('⚠️ تکایە کلیل (API Key) ی CallMeBot بنووسە!');
+                    return;
+                }
+                if (enabled && mode === 'webhook' && !hookUrl.startsWith('https://')) {
+                    showToast('⚠️ تکایە لینکێکی دروستی https:// بنووسە بۆ Webhook!');
+                    return;
+                }
+
+                appConfig.whatsappNumber = norm;
+                appConfig.whatsappEnabled = enabled;
+                appConfig.whatsappMode = mode;
+                appConfig.whatsappApiKey = apiKey;
+                appConfig.whatsappWebhookUrl = hookUrl;
+                appConfig.whatsappAutoOpen = autoOpen;
+                appConfig.whatsappSendOnReturn = sendOnRet;
+                document.getElementById('cfgWhatsappNumber').value = norm;
+                updateWhatsappModeVisibility();
+                await saveAppConfigToSupabase();
+                showToast('✅ ڕێکخستنەکانی WhatsApp پاشەکەوت کران و بۆ هەموو ئامێرەکان هاوکات کران!');
+            });
+
+            document.getElementById('testWhatsappMsgBtn').addEventListener('click', () => {
+                if (currentRole !== 'admin') return;
+                const sampleOrd = orders[0] || {
+                    id: 'TEST_ORD',
+                    flavorId: flavors[0] ? flavors[0].id : 'english',
+                    flavorName: flavors[0] ? flavors[0].name : 'ئینگلیزی',
+                    orderName: '101 (تاقیکردنەوە)',
+                    carrier: carriers[0] || 'Yousf',
+                    apartment: 'A2',
+                    floor: 5,
+                    door: '14',
+                    price: PRICE_PER_HOOKAH,
+                    departedAtMs: Date.now(),
+                    departedDate: getTodayStr(),
+                    departedTime: getNowTime12h(),
+                    status: 'OUT'
+                };
+                const msg = buildSaleWhatsappMessage(sampleOrd);
+                showWhatsappSendAction(msg, '📲 بینین و ناردنی تاقیکردنەوەکە لە WhatsApp', 'test', sampleOrd);
+                showToast('🧪 نامەی تاقیکردنەوەی WhatsApp ئامادەیە!');
+            });
+
+            document.getElementById('waActionBar').addEventListener('click', () => {
+                setTimeout(() => {
+                    const bar = document.getElementById('waActionBar');
+                    if (bar) bar.style.display = 'none';
+                }, 400);
             });
 
             document.getElementById('testWaSoundBtn').addEventListener('click', () => {
