@@ -1733,9 +1733,9 @@
                 </form>
                 <div id="adminLastSentNotifInfo" style="font-size:0.8rem;color:var(--text-muted);font-weight:800;"></div>
 
-                <div style="border-top:1px solid var(--border-color);padding-top:12px;margin-top:4px;display:flex;flex-direction:column;gap:10px;">
+                <div id="sarokWhatsappConfigBox" class="hidden" style="border-top:1px solid var(--border-color);padding-top:12px;margin-top:4px;display:flex;flex-direction:column;gap:10px;">
                     <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
-                        <div style="font-size:0.98rem;font-weight:900;color:#22c55e;">📲 بەستنەوە بە WhatsApp (هەموو وردەکارییەکان)</div>
+                        <div style="font-size:0.98rem;font-weight:900;color:#22c55e;">👑📲 بەستنەوە بە WhatsApp (تەنها سەرۆک 9060)</div>
                         <span class="tag tag-in" id="waModeBadge">دۆخ: دەستی + خۆکار</span>
                     </div>
 
@@ -3387,13 +3387,16 @@
                     if (menuBtn) menuBtn.classList.remove('hidden');
                     if (menuSarokBtn) menuSarokBtn.classList.toggle('hidden', !isSuperAdmin);
                     const hintBar = document.getElementById('sarokDoubleTapHint');
+                    const waCfgBox = document.getElementById('sarokWhatsappConfigBox');
                     if (isSuperAdmin) {
                         sarokPanel.classList.remove('hidden');
+                        if (waCfgBox) waCfgBox.classList.remove('hidden');
                         fsBtn.classList.remove('hidden');
                         reorderBtn.classList.remove('hidden');
                         if (hintBar) hintBar.classList.remove('hidden');
                     } else {
                         sarokPanel.classList.add('hidden');
+                        if (waCfgBox) waCfgBox.classList.add('hidden');
                         fsBtn.classList.add('hidden');
                         reorderBtn.classList.add('hidden');
                         if (hintBar) hintBar.classList.add('hidden');
@@ -3404,6 +3407,8 @@
                     const menuBtn = document.getElementById('openAdminMenuBtn');
                     if (menuBtn) menuBtn.classList.add('hidden');
                     sarokPanel.classList.add('hidden');
+                    const waCfgBoxC = document.getElementById('sarokWhatsappConfigBox');
+                    if (waCfgBoxC) waCfgBoxC.classList.add('hidden');
                     fsBtn.classList.add('hidden');
                     reorderBtn.classList.add('hidden');
                     const hintBar = document.getElementById('sarokDoubleTapHint');
@@ -4816,7 +4821,10 @@
             document.getElementById('cfgWhatsappMode').addEventListener('change', updateWhatsappModeVisibility);
 
             document.getElementById('saveWhatsappCfgBtn').addEventListener('click', async () => {
-                if (currentRole !== 'admin') return;
+                if (!isSuperAdmin) {
+                    showToast('🔒 تەنها کۆدی سەرۆک (9060) دەتوانێت ڕێکخستنی WhatsApp بگۆڕێت!');
+                    return;
+                }
                 const rawNum = document.getElementById('cfgWhatsappNumber').value.trim();
                 const norm = normalizeWhatsappNumber(rawNum);
                 const enabled = document.getElementById('cfgWhatsappEnabled').checked;
@@ -4865,7 +4873,10 @@
             });
 
             document.getElementById('fetchGreenGroupsBtn').addEventListener('click', async () => {
-                if (currentRole !== 'admin') return;
+                if (!isSuperAdmin) {
+                    showToast('🔒 تەنها کۆدی سەرۆک (9060) دەتوانێت ئەم کارە بکات!');
+                    return;
+                }
                 const apiUrl = document.getElementById('cfgGreenApiUrl').value.trim().replace(/\/+$/, '');
                 const idInst = document.getElementById('cfgGreenIdInstance').value.trim();
                 const token = document.getElementById('cfgGreenApiToken').value.trim();
@@ -4912,7 +4923,10 @@
             });
 
             document.getElementById('testWhatsappMsgBtn').addEventListener('click', () => {
-                if (currentRole !== 'admin') return;
+                if (!isSuperAdmin) {
+                    showToast('🔒 تەنها کۆدی سەرۆک (9060) دەتوانێت ئەم کارە بکات!');
+                    return;
+                }
                 const sampleOrd = orders[0] || {
                     id: 'TEST_ORD',
                     flavorId: flavors[0] ? flavors[0].id : 'english',
